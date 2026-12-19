@@ -1,0 +1,57 @@
+/* ==========================================================================
+   PS5 Launcher theme — Big Picture overlays (Main Menu side panel)
+   Injected by inject.js into the separate CEF targets titled MainMenu_uid*.
+   ========================================================================== */
+html, body, #browserview_target, #MainNavMenuContainer,
+#MainNavMenuContainer > div{
+  background: transparent !important;
+}
+
+/* Side panel: frosted navy glass instead of Steam's flat dark slab */
+#MainNavMenuContainer [role="menu"]{
+  background: linear-gradient(180deg, rgba(9,14,28,.97) 0%, rgba(7,11,22,.95) 100%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(130%); backdrop-filter: blur(26px) saturate(130%);
+  border-right: 1px solid rgba(255,255,255,.10) !important;
+  border-radius: 0 22px 22px 0 !important;
+  box-shadow: 18px 0 50px rgba(0,0,0,.5) !important;
+  overflow: hidden auto !important;
+}
+
+/* Menu rows → full-width rounded PS5 pills */
+#MainNavMenuContainer [role="menuitem"]{
+  box-sizing: border-box !important; position: relative !important;
+  flex: 0 0 auto !important;
+  width: calc(100% - 20px) !important; min-width: 0 !important; max-width: none !important;
+  height: 42px !important; min-height: 0 !important; max-height: none !important;
+  margin: 2px 10px !important; padding: 0 12px 0 14px !important;
+  border-radius: 12px !important; border: 1px solid transparent !important;
+  background: transparent !important; color: rgba(212,224,242,.74) !important;
+  font-family: "Segoe UI", "Inter", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif !important;
+  transition: background .2s ease, color .2s ease, border-color .2s ease, box-shadow .2s ease;
+  overflow: hidden !important;
+}
+#MainNavMenuContainer [role="menuitem"] .qoFVlqx8dbI-{ display: none !important; }
+#MainNavMenuContainer [role="menuitem"] .Ky5f7imkfko-{ width: 19px !important; height: 19px !important; margin-right: 14px !important; opacity: .9; flex: none; }
+#MainNavMenuContainer [role="menuitem"] svg{ width: 19px !important; height: 19px !important; }
+#MainNavMenuContainer [role="menuitem"] .mD402PM9LNI-{
+  font-family: "Segoe UI", "Inter", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif !important;
+  font-size: 14px !important; font-weight: 500 !important; letter-spacing: .2px !important;
+  color: inherit !important;
+}
+#MainNavMenuContainer [role="menuitem"]:hover{ color: #fff !important; background: rgba(255,255,255,.07) !important; }
+#MainNavMenuContainer [role="menuitem"].gpfocus{
+  color: #fff !important;
+  background: linear-gradient(90deg, rgba(88,146,255,.36) 0%, rgba(88,146,255,.15) 55%, rgba(255,255,255,.05) 100%) !important;
+  border-color: rgba(160,196,255,.28) !important;
+  box-shadow: 0 0 0 2px rgba(255,255,255,.94), 0 0 20px rgba(175,208,255,.45), inset 3px 0 0 rgba(155,195,255,.95) !important;
+}
+/* Currently selected page (Steam marks it with the WgvoAYtkUc0- class) */
+#MainNavMenuContainer [role="menuitem"][class~="WgvoAYtkUc0-"]{
+  color: #fff !important;
+  background: linear-gradient(90deg, rgba(88,146,255,.34) 0%, rgba(88,146,255,.14) 55%, rgba(255,255,255,.05) 100%) !important;
+  border-color: rgba(160,196,255,.26) !important;
+  box-shadow: inset 3px 0 0 rgba(155,195,255,.95), 0 6px 18px rgba(0,0,0,.20) !important;
+}
+#MainNavMenuContainer [role="menuitem"][class~="WgvoAYtkUc0-"].gpfocus{
+  box-shadow: 0 0 0 2px rgba(255,255,255,.94), 0 0 20px rgba(175,208,255,.45), inset 3px 0 0 rgba(155,195,255,.95) !important;
+}

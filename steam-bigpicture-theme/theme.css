@@ -1,0 +1,624 @@
+/* ==========================================================================
+   PS5 Game Launcher — Steam Big Picture theme (Windows, CEF injection)
+   Injected at runtime through Steam's CEF debugging port; nothing in the
+   Steam installation is modified.
+   Home: key art, Games/Media tabs, PS5 tiles and game hub.
+   Sub-pages (Settings, Library, Downloads, Media…): PS5 aurora backdrop,
+   page bar, glass panels, rounded controls and focus rings.
+   ========================================================================== */
+:root{
+  --ps5-pad: clamp(28px, 8.9vw, 112px);
+  --ps5-txt: #f2f5fb;
+  --ps5-dim: rgba(200,212,232,.66);
+  --ps5-glass: rgba(9,13,25,.62);
+  --ps5-line: rgba(255,255,255,.09);
+  --ps5-font: "Segoe UI", "Inter", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --ps5-ease-out: cubic-bezier(.16,1,.3,1);
+}
+@property --ps5-ring-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+
+html.ps5-theme, html.ps5-theme body, html.ps5-theme #GamepadUI_Full_Root, html.ps5-theme .GamepadMode{
+  font-family: var(--ps5-font) !important;
+}
+
+/* Hide helpers added by theme.js (feed, Steam backdrop and card captions) */
+.ps5-hide-el{ display: none !important; }
+/* Steam's backdrop slideshow must keep its layout box: hiding it with display:none
+   makes Steam's virtualized carousel unmount, so it is only made invisible. */
+.ps5-ghost-el{ opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
+
+/* ---------- Our full-screen backdrop, behind the Big Picture content ---------- */
+#ps5-bg{
+  position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+  opacity: 0; visibility: hidden; transition: opacity .6s ease, visibility .6s;
+  background: #05070f;
+}
+html.ps5-theme #ps5-bg{ opacity: 1; visibility: visible; }
+#ps5-bg .ps5-aurora{
+  position: absolute; inset: 0; opacity: 0; transition: opacity .5s ease;
+  background:
+    radial-gradient(72% 62% at 10% 0%, rgba(46,96,214,.46) 0%, rgba(22,46,120,.20) 42%, rgba(0,0,0,0) 72%),
+    radial-gradient(58% 58% at 96% 100%, rgba(102,60,180,.32) 0%, rgba(0,0,0,0) 70%),
+    radial-gradient(46% 42% at 72% 12%, rgba(30,78,172,.24) 0%, rgba(0,0,0,0) 72%),
+    linear-gradient(180deg, #070d1e 0%, #050914 55%, #03050c 100%);
+}
+html.ps5-page #ps5-bg .ps5-aurora{ opacity: 1; }
+html.ps5-page #ps5-bg .ps5-hero{ opacity: 0 !important; visibility: hidden !important; animation: none !important; }
+html.ps5-page #ps5-bg .ps5-scrim{
+  background:
+    radial-gradient(86% 78% at 50% 46%, rgba(3,6,14,0) 0%, rgba(3,6,14,.32) 78%, rgba(2,4,10,.55) 100%),
+    linear-gradient(180deg, rgba(3,6,14,.38) 0%, rgba(3,6,14,.08) 22%, rgba(3,6,14,.26) 74%, rgba(2,4,10,.72) 100%);
+}
+#ps5-bg .ps5-hero{
+  position: absolute; inset: -1%; background-size: cover; background-position: center 30%; background-repeat: no-repeat;
+  opacity: 0; transition: opacity .75s var(--ease, cubic-bezier(.2,.7,.3,1)); will-change: transform, opacity;
+}
+#ps5-bg .ps5-hero.show{ opacity: 1; animation: ps5HeroDrift 18s var(--ps5-ease-out) both; }
+@keyframes ps5HeroDrift{
+  from{ transform: scale(1.09) translate3d(.6%, 0, 0); }
+  to{ transform: scale(1) translate3d(0, 0, 0); }
+}
+#ps5-bg .ps5-stars{ position: absolute; inset: 0; width: 100%; height: 100%; opacity: .9; }
+/* The replica relies on a global border-box reset: without it, buttons and hub
+   cards would grow by their padding and stop matching the original sizes. */
+#ps5-topnav, #ps5-topnav *, #ps5-pagebar, #ps5-pagebar *,
+#ps5-row, #ps5-row *, #ps5-tile-label, #ps5-tile-label *,
+#ps5-hub, #ps5-hub *, #ps5-toast{ box-sizing: border-box; }
+
+/* Exact scrim of the PS5 Launcher replica (hero-bg) */
+#ps5-bg .ps5-scrim{
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(180deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,.05) 26%, rgba(0,0,0,0) 45%, rgba(20,30,60,.55) 78%, rgba(0,0,0,.92) 100%),
+    linear-gradient(90deg, rgba(0,0,0,.78) 0%, rgba(0,0,0,.55) 30%, rgba(0,0,0,.18) 55%, rgba(0,0,0,0) 72%);
+}
+
+/* ---------- PS5 Launcher top bar (exact replica markup/styles) ---------- */
+#ps5-topnav{
+  position: absolute; top: 0; left: 0; right: 0; height: 64px; z-index: 40;
+  display: none; align-items: center; justify-content: space-between;
+  padding: 10px clamp(16px,2.5vw,30px) 0 clamp(22px,5.1vw,56px);
+  pointer-events: none; font-family: var(--ps5-font);
+}
+html.ps5-home #ps5-topnav{ display: flex; }
+#ps5-topnav .ps5-tabs{ display: flex; align-items: center; gap: 38px; }
+#ps5-topnav .ps5-tab{ font-size: 19px; font-weight: 600; letter-spacing: .1px; color: rgba(232,238,250,.44); line-height: 1.2; }
+#ps5-topnav .ps5-tab.active{ color: #fff; }
+#ps5-topnav .ps5-tb-right{ display: flex; align-items: center; gap: clamp(12px,1.55vw,24px); }
+#ps5-topnav .ps5-tb-icon,
+#ps5-topnav .ps5-tb-plat{ width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; color: #f1f5fb; opacity: .92; }
+#ps5-topnav .ps5-tb-icon svg{ width: 21px; height: 21px; display: block; }
+#ps5-topnav .ps5-tb-plat{ width: 24px; height: 24px; }
+#ps5-topnav .ps5-tb-plat svg,
+#ps5-topnav .ps5-tb-plat img{ width: 22px; height: 22px; display: block; border-radius: 50%; object-fit: cover; }
+#ps5-topnav .ps5-tb-plat img{ width: 24px; height: 24px; border-radius: 6px; }
+#ps5-topnav .ps5-tb-profile{ position: relative; width: 30px; height: 30px; display: inline-block; margin-left: 2px; }
+#ps5-topnav .ps5-avatar{
+  width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  background: linear-gradient(135deg,#3b82f6,#7c3aed); color: #fff; font-size: 13px; font-weight: 700;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.18);
+}
+#ps5-topnav .ps5-tb-online{ position: absolute; right: -1px; bottom: -1px; width: 10px; height: 10px; border-radius: 50%; background: #22c55e; border: 2px solid #0c1222; }
+#ps5-topnav .ps5-tb-clock{ font-size: clamp(18px,2vw,22px); font-weight: 500; letter-spacing: .4px; color: #f5f7fc; margin-left: clamp(4px,.8vw,14px); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* Sub-page bar (same spot as the Games / Media tabs): section / current tab */
+#ps5-pagebar{
+  position: absolute; top: 14px; left: var(--ps5-pad); z-index: 40;
+  display: none; align-items: baseline; gap: 9px; pointer-events: none; max-width: 52vw;
+  font-family: var(--ps5-font); line-height: 1.2; text-shadow: 0 1px 12px rgba(0,0,0,.5);
+  white-space: nowrap; overflow: hidden;
+}
+html.ps5-page #ps5-pagebar{ display: flex; }
+#ps5-pagebar .pb-main{ color: #fff; font-size: 19px; font-weight: 600; letter-spacing: .1px; }
+#ps5-pagebar .pb-sep{ color: rgba(232,238,250,.30); font-size: 16px; font-weight: 500; }
+#ps5-pagebar .pb-sub{ color: rgba(222,232,248,.62); font-size: 16px; font-weight: 500; letter-spacing: .1px; overflow: hidden; text-overflow: ellipsis; }
+#ps5-pagebar.no-sub .pb-sep, #ps5-pagebar.no-sub .pb-sub{ display: none; }
+
+/* ---------- Shared Big Picture chrome (all pages) ---------- */
+html.ps5-theme #GamepadUI_Full_Root{ background: transparent !important; isolation: isolate; }
+html.ps5-theme #Main{ position: relative; z-index: 1; }
+html.ps5-theme #header{ background: transparent !important; box-shadow: none !important; border: 0 !important; }
+html.ps5-page #header [role="link"],
+html.ps5-page #header [role="button"]{ color: #eef2f9 !important; }
+html.ps5-page #Main > div, html.ps5-page #Main > div > div{ background-color: transparent !important; }
+
+/* ---------- Steam home, re-skinned ---------- */
+/* Steam's wide search field overlaps our Games / Media tabs and page bar:
+   hide it on every page (the magnifier button on the right stays) */
+html.ps5-theme #header > div:first-child,
+html.ps5-theme #header > svg,
+html.ps5-theme #header > input{ display: none !important; }
+html.ps5-theme #header [role="link"],
+html.ps5-theme #header [role="button"]{ color: #eef2f9 !important; }
+html.ps5-home #Footer{ display: none !important; }
+html.ps5-home #Main h2{ display: none !important; }
+/* Home is now drawn by our exact PS5 Launcher overlay (#ps5-topnav, #ps5-row,
+   #ps5-hub). Steam's own home stays in the DOM (opacity 0) so keyboard and
+   controller navigation keep driving the real list of recent games. */
+html.ps5-home #header{ display: none !important; }
+html.ps5-home #Main{ opacity: 0 !important; pointer-events: none !important; }
+
+/* Recent-games carousel → rounded PS5 tiles with a glowing focus ring */
+html.ps5-home #Main .ReactVirtualized__Grid [role="listitem"] [role="link"]{
+  border-radius: 17px !important; overflow: hidden;
+  filter: brightness(.8) saturate(.94); opacity: .96;
+  transition: box-shadow .3s ease, filter .3s ease, opacity .3s ease;
+}
+html.ps5-home #Main .ReactVirtualized__Grid [role="listitem"] [role="link"] > div:first-child,
+html.ps5-home #Main .ReactVirtualized__Grid [role="listitem"] [role="link"] img{
+  border-radius: 17px !important;
+}
+html.ps5-home #Main .ReactVirtualized__Grid [role="listitem"] [role="link"].ps5-focus-ring{
+  filter: brightness(1) saturate(1.04) !important; opacity: 1 !important;
+  box-shadow: 0 0 0 3px rgba(255,255,255,.94), 0 0 28px rgba(182,206,255,.55), 0 16px 36px rgba(0,0,0,.55) !important;
+}
+/* Steam's own caption under the selected tile: our hub shows title and stats */
+html.ps5-home #Main .ReactVirtualized__Grid [class~="bxuznikjijI-"]{ display: none !important; }
+
+/* ---------- PS5 Launcher home overlay: tile row, label, game hub ----------
+   Every value below is copied from the replica (index.html): 92px tiles,
+   step 66px + 21px, neighbours scaled .63, conic focus ring, label under the
+   active tile, game hub title at 38.4vh, actions +46px, cards at 56.5vh. */
+#ps5-row{
+  position: absolute; top: var(--ps5-top, 64px); left: 0; right: 0; height: var(--ps5-tile, 92px); z-index: 14;
+  display: none; pointer-events: none;
+}
+html.ps5-home #ps5-row{ display: block; }
+#ps5-row .ps5-tile{
+  position: absolute; left: 0; top: 0; width: var(--ps5-tile, 92px); height: var(--ps5-tile, 92px);
+  border-radius: 17px; cursor: pointer; will-change: transform; pointer-events: auto; outline: none;
+  transition: transform .42s var(--ps5-ease-out, cubic-bezier(.16,1,.3,1)), opacity .3s ease, filter .25s ease;
+}
+#ps5-row.ps5-no-anim .ps5-tile{ transition: none !important; }
+#ps5-row .ps5-tile::before{
+  content: ""; position: absolute; inset: -7px; border-radius: 24px; padding: 2.5px; pointer-events: none; z-index: 3;
+  background: conic-gradient(from var(--ps5-ring-a, 0deg), rgba(255,255,255,.10) 0deg, #fff 55deg, rgba(190,214,255,.95) 120deg, rgba(255,255,255,.16) 195deg, #fff 275deg, rgba(255,255,255,.10) 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude;
+  opacity: 0; transition: opacity .3s ease; filter: drop-shadow(0 0 6px rgba(208,224,255,.5));
+}
+#ps5-row .ps5-tile.focused::before{ opacity: 1; animation: ps5RingSpin 5.5s linear infinite, ps5RingPulse 2.8s ease-in-out infinite; }
+#ps5-row .ps5-tile-inner{
+  width: 100%; height: 100%; border-radius: inherit; overflow: hidden; position: relative;
+  background: rgba(255,255,255,.07); box-shadow: 0 8px 22px rgba(0,0,0,.35);
+  transition: box-shadow .3s ease, filter .25s ease;
+}
+#ps5-row .ps5-tile-inner::after{ content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1px rgba(255,255,255,.10); }
+#ps5-row .ps5-tile.focused .ps5-tile-inner{ box-shadow: 0 0 0 1px rgba(255,255,255,.35), 0 14px 34px rgba(0,0,0,.55), 0 0 28px rgba(190,210,255,.20); }
+#ps5-row .ps5-tile:not(.focused):hover .ps5-tile-inner{ filter: brightness(1.18); }
+#ps5-row .ps5-tile img{ width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+@keyframes ps5RingSpin{ to{ --ps5-ring-a: 360deg; } }
+@keyframes ps5RingPulse{ 0%,100%{ filter: drop-shadow(0 0 5px rgba(200,214,255,.35)); } 50%{ filter: drop-shadow(0 0 12px rgba(220,230,255,.65)); } }
+
+#ps5-tile-label{
+  position: absolute; left: calc(var(--ps5-pad, 112px) + var(--ps5-tile, 92px) + 12px);
+  top: calc(var(--ps5-top, 64px) + var(--ps5-tile, 92px) - 21px);
+  height: 24px; display: none; align-items: center; gap: 8px; z-index: 15; pointer-events: none;
+  font-family: var(--ps5-font); font-size: 17px; font-weight: 600; letter-spacing: .1px; color: #f3f6fc;
+  text-shadow: 0 1px 10px rgba(0,0,0,.5); white-space: nowrap;
+}
+html.ps5-home #ps5-tile-label{ display: flex; }
+#ps5-tile-label.swap{ animation: ps5TitleSwap .45s var(--ps5-ease-out, cubic-bezier(.16,1,.3,1)) both; }
+#ps5-tile-label .ps5-badge{
+  height: 16px; padding: 0 5px; display: inline-flex; align-items: center; border-radius: 4px;
+  background: rgba(255,255,255,.92); color: #101528; font-size: 10px; font-weight: 800; letter-spacing: .3px; text-shadow: none;
+}
+@keyframes ps5TitleSwap{ from{ opacity: 0; transform: translateX(-1.6rem); } to{ opacity: 1; transform: none; } }
+
+/* Game hub — exact replica layout (title 38.4vh, actions +46px, cards 56.5vh) */
+#ps5-hub{
+  position: absolute; inset: 0; z-index: 25; display: none; pointer-events: none;
+  font-family: var(--ps5-font); color: var(--ps5-txt);
+}
+html.ps5-home #ps5-hub{ display: block; }
+#ps5-hub .ps5-gh-main{ position: absolute; left: var(--ps5-pad, 112px); right: var(--ps5-pad, 112px); top: 38.4vh; pointer-events: none; }
+#ps5-hub .ps5-gh-title{
+  margin: 0; font-size: clamp(26px, 2.9vw, 34px); font-weight: 500; letter-spacing: .2px; color: #fff;
+  text-shadow: 0 2px 18px rgba(0,0,0,.5); line-height: 1.2;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+}
+#ps5-hub .ps5-gh-actions{ display: flex; align-items: center; gap: 12px; margin-top: 46px; }
+#ps5-hub .ps5-pill{
+  pointer-events: auto; height: 40px; min-width: 183px; padding: 0 28px; border-radius: 22px; cursor: pointer;
+  border: 1px solid rgba(255,255,255,.20); background: rgba(158,168,192,.26);
+  -webkit-backdrop-filter: blur(18px) saturate(130%); backdrop-filter: blur(18px) saturate(130%);
+  color: #fff; font-family: var(--ps5-font); font-size: 13.5px; font-weight: 600; letter-spacing: .3px; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background .2s, border-color .2s, transform .15s;
+}
+#ps5-hub .ps5-pill:hover{ background: rgba(190,198,220,.36); border-color: rgba(255,255,255,.4); }
+#ps5-hub .ps5-pill:active{ transform: scale(.97); }
+#ps5-hub .ps5-round{
+  pointer-events: auto; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; padding: 0;
+  border: 1px solid rgba(255,255,255,.18); background: rgba(158,168,192,.24);
+  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); display: grid; place-items: center; font-size: 20px; color: #fff;
+  transition: background .2s, border-color .2s, transform .15s;
+}
+#ps5-hub .ps5-round svg{ width: 22px; height: 22px; display: block; }
+#ps5-hub .ps5-round:hover{ background: rgba(190,198,220,.36); border-color: rgba(255,255,255,.4); }
+#ps5-hub .ps5-round:active{ transform: scale(.95); }
+#ps5-hub .ps5-gh-cards{
+  position: absolute; left: var(--ps5-pad, 112px); right: 26px; top: 56.5vh;
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch; pointer-events: none;
+}
+#ps5-hub .ps5-gh-card{
+  background: rgba(9,13,26,.58); border: 1px solid rgba(255,255,255,.10); border-radius: 14px;
+  padding: 14px 18px;
+  -webkit-backdrop-filter: blur(22px) saturate(130%); backdrop-filter: blur(22px) saturate(130%);
+  color: #eef2f9; display: flex; flex-direction: column; min-height: 112px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.25); transition: background .2s, border-color .2s;
+}
+#ps5-hub .ps5-gh-card:hover{ background: rgba(18,24,42,.68); border-color: rgba(255,255,255,.16); }
+#ps5-hub .ps5-ex-head{ display: flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 600; color: #f2f5fb; white-space: nowrap; margin-bottom: 10px; }
+#ps5-hub .ps5-ex-head svg{ width: 18px; height: 18px; flex: none; display: block; }
+#ps5-hub .ps5-card-activity{ width: 296px; flex: none; }
+#ps5-hub .ps5-card-about{ flex: 1 1 320px; max-width: 440px; min-width: 260px; }
+#ps5-hub .ps5-card-details{ width: 300px; flex: none; }
+#ps5-hub .ps5-stats3{ display: flex; gap: 28px; margin: 0 0 12px; }
+#ps5-hub .ps5-stats3 b{ display: block; font-size: 18px; font-weight: 600; line-height: 1.25; color: #fff; max-width: 120px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#ps5-hub .ps5-stats3 span{ display: block; font-size: 11.5px; color: var(--ps5-dim); }
+#ps5-hub .ps5-card-foot{ margin-top: auto; font-size: 11.5px; color: var(--ps5-dim); }
+#ps5-hub .ps5-about-text{ margin: 0; font-size: 12.5px; line-height: 1.55; color: rgba(224,232,246,.84); }
+#ps5-hub .ps5-det-row{ display: flex; justify-content: space-between; gap: 14px; font-size: 12.5px; padding: 2.5px 0; }
+#ps5-hub .ps5-det-row span:first-child{ color: var(--ps5-dim); }
+#ps5-hub .ps5-det-row span:last-child{ color: #eef2f9; font-weight: 500; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#ps5-hub .ps5-det-foot{ margin-top: auto; padding-top: 8px; font-size: 11.5px; color: var(--ps5-dim); }
+
+#ps5-toast{
+  position: absolute; left: 50%; bottom: 22px; z-index: 60; transform: translate(-50%, 14px);
+  padding: 10px 20px; border-radius: 22px; pointer-events: none; white-space: nowrap;
+  background: rgba(14,19,34,.86); border: 1px solid rgba(255,255,255,.14); color: #f2f5fb;
+  font: 500 12.5px/1.2 var(--ps5-font); letter-spacing: .2px;
+  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); box-shadow: 0 12px 30px rgba(0,0,0,.4);
+  opacity: 0; visibility: hidden; transition: opacity .3s ease, transform .3s var(--ps5-ease-out), visibility .3s;
+}
+#ps5-toast.show{ opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+
+/* Same responsive rules as the PS5 Launcher replica */
+@media (max-width: 760px){
+  #ps5-topnav{ height: 56px; padding: 8px 16px 0 20px; }
+  #ps5-topnav .ps5-tabs{ gap: 20px; }
+  #ps5-topnav .ps5-tab{ font-size: 16px; }
+  #ps5-topnav .ps5-tb-right{ gap: 10px; }
+  #ps5-topnav .ps5-tb-plat,
+  #ps5-topnav .ps5-tb-plat img,
+  #ps5-topnav .ps5-tb-plat svg{ width: 19px; height: 19px; }
+  #ps5-topnav .ps5-tb-icon{ width: 22px; height: 22px; }
+  #ps5-topnav .ps5-tb-icon svg{ width: 18px; height: 18px; }
+  #ps5-topnav .ps5-avatar, #ps5-topnav .ps5-tb-profile{ width: 26px; height: 26px; font-size: 12px; }
+  #ps5-topnav .ps5-tb-clock{ font-size: 15px; margin-left: 2px; }
+  #ps5-tile-label{ font-size: 15px; }
+  #ps5-hub .ps5-gh-main{ top: 26vh; }
+  #ps5-hub .ps5-gh-actions{ margin-top: 26px; }
+  #ps5-hub .ps5-gh-cards{ position: static; margin: 24px var(--ps5-pad, 24px) 0; }
+  #ps5-hub{ overflow-y: auto; padding-top: 1px; }
+  #ps5-hub .ps5-card-activity, #ps5-hub .ps5-card-details{ width: 100%; }
+}
+@media (max-height: 700px) and (min-width: 761px){
+  #ps5-hub .ps5-gh-main{ top: 33vh; }
+  #ps5-hub .ps5-gh-actions{ margin-top: 24px; }
+  #ps5-hub .ps5-gh-cards{ top: 57vh; }
+}
+
+/* ==========================================================================
+   SUB-PAGES — shared PS5 chrome
+   ========================================================================== */
+html.ps5-page #Main [class~="P6bKJOwuOC8-"],
+html.ps5-page #Main [class~="Bt6tF26yIFw-"],
+html.ps5-page #Main [class~="zzZHPq5ySQ8-"],
+html.ps5-page #Main [class~="XvTLhrckAk4-"],
+html.ps5-page #Main [class~="OzdLja6bRd4-"]{ background: transparent !important; }
+
+html.ps5-page ::-webkit-scrollbar{ width: 10px; height: 10px; }
+html.ps5-page ::-webkit-scrollbar-track{ background: transparent; }
+html.ps5-page ::-webkit-scrollbar-thumb{ background: rgba(180,198,230,.24); border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; }
+html.ps5-page ::-webkit-scrollbar-thumb:hover{ background: rgba(196,212,242,.42); background-clip: padding-box; }
+
+/* Footer: slim glass hint bar instead of Steam's black strip */
+html.ps5-page #Footer{
+  background: linear-gradient(180deg, rgba(3,6,14,0) 0%, rgba(3,6,14,.74) 48%, rgba(2,4,10,.94) 100%) !important;
+  height: 44px !important; padding: 0 28px !important;
+  font-family: var(--ps5-font) !important;
+}
+html.ps5-page #Footer .Yxmu0m3ras8-{ align-items: center; height: 100%; }
+html.ps5-page #Footer .s041b-98ijs-{
+  color: rgba(234,240,252,.86) !important; font-family: var(--ps5-font) !important;
+  font-size: 11.5px !important; font-weight: 600 !important; letter-spacing: .9px !important; text-transform: uppercase;
+}
+html.ps5-page #Footer .DBF9T37BkB4-{
+  background: rgba(255,255,255,.10) !important; border: 1px solid rgba(255,255,255,.26) !important;
+  border-radius: 9px !important; box-shadow: 0 4px 12px rgba(0,0,0,.25) !important;
+}
+html.ps5-page #Footer .aPXbO-byVuA-{ color: #fff !important; font-family: var(--ps5-font) !important; font-weight: 600 !important; }
+html.ps5-page #Footer .kDLUQwzOLcA- svg{ color: #fff !important; }
+
+/* Shared pill buttons (DialogButton) on every Big Picture page */
+html.ps5-page #Main .DialogButton{
+  background: rgba(158,168,192,.20) !important; border: 1px solid rgba(255,255,255,.18) !important;
+  color: #fff !important; border-radius: 21px !important; font-family: var(--ps5-font) !important;
+  font-size: 13px !important; font-weight: 600 !important; letter-spacing: .2px !important;
+  box-shadow: 0 4px 14px rgba(0,0,0,.18);
+  transition: background .2s ease, border-color .2s ease, box-shadow .2s ease, transform .12s ease;
+}
+html.ps5-page #Main .DialogButton:hover{ background: rgba(190,198,220,.30) !important; border-color: rgba(255,255,255,.36) !important; }
+html.ps5-page #Main .DialogButton.gpfocus, html.ps5-page #Main .DialogButton:focus-visible{
+  background: rgba(190,198,220,.34) !important; border-color: rgba(255,255,255,.55) !important;
+  box-shadow: 0 0 0 2px rgba(255,255,255,.94), 0 0 22px rgba(185,210,255,.5) !important;
+  outline: none !important;
+}
+html.ps5-page #Main .DialogDropDown_CurrentDisplay{ color: #fff !important; font-family: var(--ps5-font) !important; }
+
+/* ==========================================================================
+   SETTINGS (every category) — glass sidebar + glass rows + PS5 controls
+   ========================================================================== */
+html.ps5-settings #Main [class~="PageListColumn"]{
+  background: linear-gradient(180deg, rgba(10,15,30,.76) 0%, rgba(7,11,22,.62) 100%) !important;
+  border-right: 1px solid rgba(255,255,255,.08);
+  -webkit-backdrop-filter: blur(26px) saturate(130%); backdrop-filter: blur(26px) saturate(130%);
+  box-shadow: 16px 0 44px rgba(0,0,0,.28);
+}
+html.ps5-settings #Main [class~="PageListColumn"] [role="tablist"]{ padding: 48px 0 20px !important; }
+html.ps5-settings #Main [class~="PageListColumn"] [role="tab"]{
+  display: flex !important; align-items: center;
+  margin: 2px 12px !important; padding: 0 16px !important; height: 38px !important;
+  box-sizing: border-box; border-radius: 12px !important; border: 1px solid transparent;
+  color: rgba(210,222,242,.66) !important; background: transparent !important;
+  font-family: var(--ps5-font) !important; font-size: 14px !important; font-weight: 500 !important; letter-spacing: .2px !important;
+  transition: background .2s ease, color .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+html.ps5-settings #Main [class~="PageListColumn"] [role="tab"] svg{ width: 19px !important; height: 19px !important; opacity: .9; }
+html.ps5-settings #Main [class~="PageListColumn"] [role="tab"]:hover{ color: #fff !important; background: rgba(255,255,255,.06) !important; }
+html.ps5-settings #Main [class~="PageListColumn"] [role="tab"][aria-selected="true"]{
+  color: #fff !important;
+  background: linear-gradient(90deg, rgba(88,146,255,.34) 0%, rgba(88,146,255,.14) 55%, rgba(255,255,255,.04) 100%) !important;
+  border-color: rgba(160,196,255,.26) !important;
+  box-shadow: inset 3px 0 0 rgba(155,195,255,.95), 0 6px 18px rgba(0,0,0,.20) !important;
+}
+html.ps5-settings #Main [class~="PageListColumn"] [role="tab"].gpfocus{
+  color: #fff !important;
+  box-shadow: 0 0 0 2px rgba(255,255,255,.94), 0 0 22px rgba(175,208,255,.45), inset 3px 0 0 rgba(155,195,255,.95) !important;
+  background: linear-gradient(90deg, rgba(88,146,255,.40) 0%, rgba(88,146,255,.16) 55%, rgba(255,255,255,.05) 100%) !important;
+  outline: none !important;
+}
+html.ps5-settings #Main [class~="PageListColumn"] [role="separator"]{
+  height: 1px !important; margin: 8px 22px !important; background: rgba(255,255,255,.10) !important;
+}
+
+html.ps5-settings #Main [class~="DialogContentTransition"],
+html.ps5-settings #Main [class~="DialogContent"]{ background: transparent !important; }
+html.ps5-settings #Main .DialogHeader{
+  font-family: var(--ps5-font) !important; font-size: 30px !important; font-weight: 500 !important; letter-spacing: .2px;
+  color: #fff !important; margin-bottom: 14px !important; text-shadow: 0 2px 18px rgba(0,0,0,.45);
+}
+html.ps5-settings #Main .SettingsDialogSubHeader{
+  font-family: var(--ps5-font) !important; font-size: 11.5px !important; font-weight: 600 !important;
+  letter-spacing: 1.2px !important; text-transform: uppercase; color: rgba(188,206,236,.66) !important;
+  padding-left: 4px;
+}
+html.ps5-settings #Main .DialogBody{ color: #eef2f9 !important; }
+
+/* Every setting row becomes a rounded glass card */
+html.ps5-settings #Main .DialogBody > div:not(.DialogControlsSection),
+html.ps5-settings #Main .DialogControlsSection > div:not(.SettingsDialogSubHeader){
+  box-sizing: border-box;
+  background: rgba(10,16,30,.58) !important;
+  border: 1px solid rgba(255,255,255,.085) !important;
+  border-radius: 14px !important;
+  margin-top: 6px !important;
+  -webkit-backdrop-filter: blur(20px) saturate(125%); backdrop-filter: blur(20px) saturate(125%);
+  box-shadow: 0 6px 20px rgba(0,0,0,.18);
+  transition: background .2s ease, border-color .2s ease, box-shadow .25s ease;
+}
+html.ps5-settings #Main .DialogBody > div[tabindex="0"]:hover,
+html.ps5-settings #Main .DialogControlsSection > div[tabindex="0"]:hover{
+  background: rgba(18,28,50,.68) !important; border-color: rgba(255,255,255,.16) !important;
+}
+html.ps5-settings #Main .DialogBody > div.gpfocus,
+html.ps5-settings #Main .DialogControlsSection > div.gpfocus{
+  background: rgba(20,31,56,.78) !important; border-color: rgba(255,255,255,.40) !important;
+  box-shadow: 0 0 0 2px rgba(255,255,255,.92), 0 0 26px rgba(170,205,255,.34), 0 8px 22px rgba(0,0,0,.25) !important;
+}
+html.ps5-settings #Main .DialogBody [id$="_Label"],
+html.ps5-settings #Main .DialogBody [id$="_Label"] *{
+  color: #f3f6fc !important; font-size: 14.5px !important; font-weight: 500 !important; letter-spacing: .1px;
+}
+html.ps5-settings #Main .DialogBody [id*="_Description"]{
+  color: rgba(200,212,232,.62) !important; font-size: 12px !important; line-height: 1.4 !important;
+}
+html.ps5-settings #Main .DialogBody [class~="ls-795tDYbY-"]{
+  color: rgba(212,224,242,.82) !important; font-size: 13px !important; font-weight: 500 !important; font-family: var(--ps5-font) !important;
+}
+
+/* Toggles */
+html.ps5-settings #Main [role="checkbox"]{ border-radius: 999px !important; }
+html.ps5-settings #Main [role="checkbox"] > div:first-child{
+  background: rgba(160,176,205,.34) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.10);
+  transition: background .2s ease !important;
+}
+html.ps5-settings #Main [role="checkbox"][aria-checked="true"] > div:first-child{
+  background: linear-gradient(180deg, #78b6ff 0%, #3b82f6 100%) !important;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.22), 0 0 14px rgba(70,140,255,.35);
+}
+html.ps5-settings #Main [role="checkbox"] > div:last-child{
+  box-shadow: 0 2px 6px rgba(0,0,0,.42), inset 0 0 0 1px rgba(255,255,255,.35);
+}
+html.ps5-settings #Main [role="checkbox"].gpfocus{
+  box-shadow: 0 0 0 2px rgba(255,255,255,.92), 0 0 18px rgba(175,208,255,.5) !important;
+}
+
+/* Dropdown popup lists / floating option panels */
+html.ps5-settings [role="listbox"]{
+  background: rgba(10,16,30,.96) !important; border: 1px solid rgba(255,255,255,.14) !important;
+  border-radius: 14px !important; box-shadow: 0 18px 50px rgba(0,0,0,.55) !important;
+  -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); padding: 6px !important;
+}
+html.ps5-settings [role="option"]{
+  border-radius: 9px !important; color: #e9eef8 !important; font-family: var(--ps5-font) !important; font-size: 13px !important;
+}
+html.ps5-settings [role="option"]:hover, html.ps5-settings [role="option"].gpfocus{ background: rgba(88,146,255,.28) !important; }
+
+/* ==========================================================================
+   LIBRARY (all games, installed, favorites, non-Steam)
+   ========================================================================== */
+html.ps5-library #Main [role="tablist"]{ align-items: center; }
+html.ps5-library #Main [role="tab"]{
+  height: 33px !important; padding: 0 16px !important; margin: 0 4px !important; box-sizing: border-box;
+  display: inline-flex !important; align-items: center; gap: 6px;
+  border-radius: 17px !important; border: 1px solid rgba(255,255,255,.10) !important;
+  background: rgba(11,17,32,.55) !important; color: rgba(212,224,242,.68) !important;
+  font-family: var(--ps5-font) !important; font-size: 12.5px !important; font-weight: 600 !important; letter-spacing: .4px;
+  transition: background .2s ease, color .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+html.ps5-library #Main [role="tab"]:hover{ color: #fff !important; background: rgba(24,34,60,.68) !important; }
+html.ps5-library #Main [role="tab"][aria-selected="true"]{
+  color: #fff !important;
+  background: linear-gradient(180deg, rgba(255,255,255,.24), rgba(255,255,255,.10)) !important;
+  border-color: rgba(255,255,255,.44) !important;
+  box-shadow: 0 6px 18px rgba(0,0,0,.24), 0 0 18px rgba(165,200,255,.20) !important;
+}
+html.ps5-library #Main [role="tab"].gpfocus{
+  color: #fff !important;
+  box-shadow: 0 0 0 2px rgba(255,255,255,.94), 0 0 22px rgba(185,210,255,.5) !important;
+  outline: none !important;
+}
+html.ps5-library #Main [role="grid"]{ background: transparent !important; }
+html.ps5-library #Main [role="tabpanel"] [role="link"]{
+  border-radius: 17px !important; overflow: hidden;
+  filter: brightness(.86) saturate(.96);
+  transition: box-shadow .25s ease, filter .25s ease, transform .25s ease;
+}
+html.ps5-library #Main [role="tabpanel"] [role="link"] img{ border-radius: 17px !important; }
+html.ps5-library #Main [role="tabpanel"] [role="link"]:hover,
+html.ps5-library #Main [role="tabpanel"] [role="link"][class~="LhH5J207YUM-"],
+html.ps5-library #Main [role="tabpanel"] [role="link"].gpfocus{
+  filter: brightness(1) saturate(1.04) !important;
+  box-shadow: 0 0 0 3px rgba(255,255,255,.94), 0 0 26px rgba(182,206,255,.5), 0 14px 30px rgba(0,0,0,.5) !important;
+  outline: none !important;
+}
+
+/* ==========================================================================
+   DOWNLOADS (queue + scheduled)
+   ========================================================================== */
+html.ps5-downloads #Main [class~="-XITyBpX2sc-"]{ display: none !important; }
+html.ps5-downloads #Main [class~="PROq4LY5wsU-"]{ padding: 60px 26px 70px !important; box-sizing: border-box; }
+html.ps5-downloads #Main [class~="PROq4LY5wsU-"] > div{
+  box-sizing: border-box; background: rgba(10,16,30,.58) !important;
+  border: 1px solid rgba(255,255,255,.085) !important; border-radius: 16px !important;
+  margin: 0 0 14px 0 !important; padding: 10px 14px 14px !important;
+  -webkit-backdrop-filter: blur(20px) saturate(125%); backdrop-filter: blur(20px) saturate(125%);
+  box-shadow: 0 8px 24px rgba(0,0,0,.2);
+}
+html.ps5-downloads #Main [class~="PROq4LY5wsU-"] h3{
+  font-family: var(--ps5-font) !important; font-weight: 600 !important; letter-spacing: .3px;
+}
+html.ps5-downloads #Main [class~="PROq4LY5wsU-"] h3 span[id]{ color: #fff !important; font-size: 14px !important; }
+html.ps5-downloads #Main [class~="PROq4LY5wsU-"] h3 [class~="pGpKExu33WQ-"]{ background: rgba(255,255,255,.10) !important; }
+html.ps5-downloads #Main [class~="RDafB04LWTs-"]{ color: rgba(190,206,232,.62) !important; font-family: var(--ps5-font) !important; font-size: 11px !important; letter-spacing: .6px; }
+html.ps5-downloads #Main [role="list"]{ background: transparent !important; }
+html.ps5-downloads #Main [role="list"] > [role="button"]{
+  box-sizing: border-box; margin: 5px 0 !important; height: 76px !important; overflow: hidden;
+  border-radius: 14px !important; border: 1px solid rgba(255,255,255,.075) !important;
+  background: rgba(158,168,192,.09) !important;
+  transition: background .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+html.ps5-downloads #Main [role="list"] > [role="button"]:hover{
+  background: rgba(158,168,192,.17) !important; border-color: rgba(255,255,255,.16) !important;
+}
+html.ps5-downloads #Main [role="list"] > [role="button"].gpfocus,
+html.ps5-downloads #Main [role="list"] > [role="button"][class~="LhH5J207YUM-"],
+html.ps5-downloads #Main [role="list"] > [role="button"]:focus{
+  background: rgba(22,33,58,.74) !important; border-color: rgba(255,255,255,.44) !important;
+  box-shadow: 0 0 0 2px rgba(255,255,255,.94), 0 0 22px rgba(185,210,255,.42) !important;
+  outline: none !important;
+}
+html.ps5-downloads #Main [role="list"] [role="link"]{ border-radius: 10px !important; overflow: hidden; }
+html.ps5-downloads #Main [role="list"] img{ border-radius: 10px !important; }
+html.ps5-downloads #Main [class~="HbWiruX3Cmw-"]{ color: rgba(196,210,234,.62) !important; font-family: var(--ps5-font) !important; letter-spacing: .2px; }
+
+/* ==========================================================================
+   Generic pages (game pages, Media, …): keep Steam readable on the aurora
+   ========================================================================== */
+html.ps5-generic #Main, html.ps5-media #Main, html.ps5-store #Main, html.ps5-friends #Main, html.ps5-game #Main{ color: #e9eef8; }
+html.ps5-store #Main{ background: transparent !important; }
+
+/* Media gallery: rounded screenshots with the PS5 focus ring */
+html.ps5-media #Main [role="grid"]{ background: transparent !important; }
+html.ps5-media #Main [role="grid"] [role="button"]{
+  border-radius: 14px !important; overflow: hidden;
+  border: 1px solid rgba(255,255,255,.08) !important;
+  filter: brightness(.84) saturate(.95);
+  transition: box-shadow .25s ease, filter .25s ease, border-color .25s ease;
+}
+html.ps5-media #Main [role="grid"] [role="button"] img{ border-radius: 14px !important; }
+html.ps5-media #Main [role="grid"] [role="button"]:hover,
+html.ps5-media #Main [role="grid"] [role="button"].gpfocus{
+  filter: brightness(1) saturate(1.04) !important; border-color: rgba(255,255,255,.45) !important;
+  box-shadow: 0 0 0 3px rgba(255,255,255,.94), 0 0 26px rgba(182,206,255,.5), 0 14px 30px rgba(0,0,0,.5) !important;
+  outline: none !important;
+}
+
+/* ==========================================================================
+   GAME PAGE (library game details)
+   ========================================================================== */
+html.ps5-game #Main [class~="xOfwJtO8ewM-"]{ background: transparent !important; background-image: none !important; }
+html.ps5-game #Main [class~="FxbXgQP6ze4-"]{ background: transparent !important; }
+html.ps5-game #Main [class~="wQlggxDDlMM-"]{
+  background: rgba(10,16,30,.58) !important; border: 1px solid rgba(255,255,255,.085) !important;
+  border-radius: 16px !important;
+  -webkit-backdrop-filter: blur(20px) saturate(125%); backdrop-filter: blur(20px) saturate(125%);
+  box-shadow: 0 8px 24px rgba(0,0,0,.22);
+}
+html.ps5-game #Main [class~="hiWGIFEsJs-"]{ background: transparent !important; }
+html.ps5-game #Main [class~="KdVXoRuMVqo-"]{
+  background: rgba(158,168,192,.28) !important; border: 1px solid rgba(255,255,255,.22) !important;
+  border-radius: 22px !important; color: #fff !important;
+  box-shadow: 0 6px 18px rgba(0,0,0,.24);
+  transition: background .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+html.ps5-game #Main [class~="KdVXoRuMVqo-"]:hover{ background: rgba(190,198,220,.38) !important; border-color: rgba(255,255,255,.42) !important; }
+html.ps5-game #Main [class~="KdVXoRuMVqo-"].gpfocus{
+  box-shadow: 0 0 0 2px rgba(255,255,255,.94), 0 0 24px rgba(185,210,255,.55) !important;
+  outline: none !important;
+}
+html.ps5-game #Main [class~="a2fZdFfqFXY-"], html.ps5-game #Main [class~="_9bDYflwE-1c-"]{
+  background: rgba(158,168,192,.20) !important; border: 1px solid rgba(255,255,255,.18) !important;
+  border-radius: 50% !important; color: #fff !important;
+  transition: background .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+html.ps5-game #Main [class~="a2fZdFfqFXY-"]:hover, html.ps5-game #Main [class~="_9bDYflwE-1c-"]:hover{ background: rgba(190,198,220,.32) !important; border-color: rgba(255,255,255,.34) !important; }
+html.ps5-game #Main [class~="a2fZdFfqFXY-"].gpfocus, html.ps5-game #Main [class~="_9bDYflwE-1c-"].gpfocus{
+  box-shadow: 0 0 0 2px rgba(255,255,255,.94), 0 0 20px rgba(185,210,255,.5) !important; outline: none !important;
+}
+/* Tabs on game pages use the same PS5 pills as the Library filters */
+html.ps5-game #Main [role="tablist"]{ align-items: center; }
+html.ps5-game #Main [role="tab"]{
+  height: 33px !important; padding: 0 16px !important; margin: 0 4px !important; box-sizing: border-box;
+  display: inline-flex !important; align-items: center; gap: 6px;
+  border-radius: 17px !important; border: 1px solid rgba(255,255,255,.10) !important;
+  background: rgba(11,17,32,.55) !important; color: rgba(212,224,242,.68) !important;
+  font-family: var(--ps5-font) !important; font-size: 12px !important; font-weight: 600 !important; letter-spacing: .5px;
+  transition: background .2s ease, color .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+html.ps5-game #Main [role="tab"]:hover{ color: #fff !important; background: rgba(24,34,60,.68) !important; }
+html.ps5-game #Main [role="tab"][aria-selected="true"]{
+  color: #fff !important;
+  background: linear-gradient(180deg, rgba(255,255,255,.24), rgba(255,255,255,.10)) !important;
+  border-color: rgba(255,255,255,.44) !important;
+  box-shadow: 0 6px 18px rgba(0,0,0,.24), 0 0 18px rgba(165,200,255,.20) !important;
+}
+html.ps5-game #Main [role="tab"].gpfocus{
+  color: #fff !important;
+  box-shadow: 0 0 0 2px rgba(255,255,255,.94), 0 0 22px rgba(185,210,255,.5) !important; outline: none !important;
+}
+html.ps5-game #Main [role="tabpanel"]{ color: #e9eef8; }
+html.ps5-game #Main [role="tabpanel"] h2, html.ps5-game #Main [role="tabpanel"] h3{
+  font-family: var(--ps5-font) !important; font-weight: 500 !important; letter-spacing: .2px; color: #fff !important;
+}
+html.ps5-game #Main [role="tabpanel"] textarea{
+  border-radius: 12px !important; background: rgba(10,16,30,.58) !important; border: 1px solid rgba(255,255,255,.10) !important;
+  color: #eef2f9 !important; font-family: var(--ps5-font) !important;
+}
+html.ps5-game #Main [class~="AD0M8ncMUIw-"], html.ps5-game #Main [class~="ZuNCnLlCLBQ-"]{
+  background-color: rgba(10,16,30,.56) !important; border: 1px solid rgba(255,255,255,.08) !important;
+  border-radius: 14px !important; box-shadow: 0 6px 20px rgba(0,0,0,.18); overflow: hidden;
+}

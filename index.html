@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="PS5 Game Launcher by KROSOVO — la réplique jouable de l'accueil PS5 dans une seule page HTML : 22 jeux, manette DualSense, clavier et thème Steam Big Picture.">
+<meta property="og:title" content="PS5 Game Launcher by KROSOVO">
+<meta property="og:description" content="L'accueil de la PS5 dans une seule page HTML — tuiles, hub, bibliothèque, manette et thème Steam Big Picture.">
+<meta property="og:url" content="https://krosovo.github.io/ps5-game-launcher/">
+<meta property="og:image" content="https://krosovo.github.io/ps5-game-launcher/assets/replica-gta6.jpg">
+<meta name="theme-color" content="#04060f">
+<title>PS5 Game Launcher by KROSOVO — l'accueil PS5 dans une page HTML</title>
+<link rel="icon" type="image/png" href="app/icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Unbounded:wght@500;600;700;800&display=swap">
+<style>
+*{box-sizing:border-box}
+:root{
+  --bg:#04060f;--bg2:#070b1b;--panel:#0c1226;--panel2:#111a36;--line:rgba(150,175,255,.15);
+  --text:#f1f5ff;--muted:#90a1c6;--blue:#2f8bff;--cyan:#4fe3ff;--violet:#8f6bff;--pink:#ff5fa2;--ok:#3ddc97;
+  --glow:rgba(47,139,255,.45);--glow2:rgba(143,107,255,.22);
+  --font:"Outfit","Segoe UI",Arial,sans-serif;
+  --disp:"Unbounded","Outfit","Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);scroll-behavior:smooth}
+body{
+  background-image:
+    radial-gradient(ellipse 60% 46% at 14% -8%,rgba(47,139,255,.30),transparent 66%),
+    radial-gradient(ellipse 48% 40% at 88% 2%,rgba(143,107,255,.26),transparent 68%),
+    radial-gradient(ellipse 46% 38% at 62% 108%,rgba(79,227,255,.12),transparent 70%),
+    linear-gradient(180deg,#070c1e 0%,#04060f 52%,#03050c 100%);
+  background-attachment:fixed;
+  min-height:100vh;overflow-x:hidden;
+}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:radial-gradient(rgba(255,255,255,.075) 1px,transparent 1.3px);background-size:34px 34px;
+  -webkit-mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.35) 42%,transparent 80%);mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.35) 42%,transparent 80%)}
+a{color:var(--cyan);text-decoration:none}
+::selection{background:var(--blue);color:#fff}
+.wrap{max-width:1100px;margin:0 auto;padding:0 24px;position:relative;z-index:1}
+
+/* ---------- nav ---------- */
+nav{position:sticky;top:0;z-index:50;background:rgba(4,6,16,.72);backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);border-bottom:1px solid rgba(150,175,255,.1)}
+nav .wrap{display:flex;align-items:center;gap:16px;height:64px}
+.logo{display:flex;align-items:center;gap:11px;font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:1.4px;color:var(--text);white-space:nowrap}
+.logo .mark{width:34px;height:34px;border-radius:11px;background:linear-gradient(150deg,#4fe3ff 0%,#2f8bff 42%,#8f6bff 100%);display:grid;place-items:center;box-shadow:0 8px 22px -8px rgba(47,139,255,.95),inset 0 1px 0 rgba(255,255,255,.35);flex:0 0 auto}
+.logo .mark svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.logo small{color:var(--muted);font-family:var(--font);font-size:11px;letter-spacing:1.6px;font-weight:500;text-transform:uppercase}
+nav .links{display:flex;align-items:center;gap:2px;margin-left:auto}
+nav .links a{color:var(--muted);font-size:13.5px;font-weight:500;padding:8px 11px;border-radius:10px;letter-spacing:.2px;transition:color .15s,background .15s}
+nav .links a:hover{color:var(--text);background:rgba(150,175,255,.08)}
+.lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-left:8px;background:rgba(12,18,38,.7)}
+.lang button{background:none;border:0;color:var(--muted);font:600 12px var(--font);padding:6px 11px;cursor:pointer;letter-spacing:.5px}
+.lang button.on{background:linear-gradient(150deg,#4fe3ff,#2f8bff);color:#04101f}
+
+/* ---------- hero ---------- */
+header{padding:78px 0 30px;text-align:center;position:relative;overflow:hidden}
+.hero-shapes{position:absolute;inset:0;pointer-events:none;z-index:0}
+.hero-shapes svg{position:absolute;opacity:.55;filter:drop-shadow(0 0 22px rgba(79,227,255,.45));animation:float 7s ease-in-out infinite}
+.hero-shapes .s1{width:78px;left:7%;top:18%;color:var(--cyan)}
+.hero-shapes .s2{width:56px;right:9%;top:14%;color:var(--violet);animation-delay:-2.2s}
+.hero-shapes .s3{width:48px;left:15%;bottom:12%;color:var(--blue);animation-delay:-4s}
+.hero-shapes .s4{width:64px;right:14%;bottom:18%;color:var(--pink);animation-delay:-1.1s}
+@keyframes float{50%{transform:translateY(-14px) rotate(6deg)}}
+@media(prefers-reduced-motion:reduce){.hero-shapes svg{animation:none}}
+.badge{display:inline-flex;align-items:center;gap:9px;border:1px solid rgba(150,175,255,.2);background:rgba(12,18,38,.78);border-radius:999px;padding:8px 17px;font-size:12.5px;color:#c4d2f2;letter-spacing:.9px;font-weight:500;backdrop-filter:blur(8px)}
+.badge .dot{width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan);animation:pulse 2.2s infinite}
+@keyframes pulse{50%{opacity:.35}}
+h1{margin:24px 0 12px;font-family:var(--disp);font-weight:800;font-size:clamp(40px,6.6vw,82px);line-height:1.02;letter-spacing:-.5px;
+   background:linear-gradient(180deg,#ffffff 20%,#b9c9f2 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+h1 .ac{background:linear-gradient(100deg,#4fe3ff 0%,#2f8bff 45%,#8f6bff 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.tagline{max-width:680px;margin:16px auto 0;color:#a9b8da;font-size:17px;line-height:1.68;font-weight:300}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:32px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:0;border-radius:14px;padding:13px 22px;font:600 14.5px var(--font);cursor:pointer;letter-spacing:.2px;transition:transform .16s,box-shadow .16s,background .16s,border-color .16s}
+.btn:hover{transform:translateY(-2px)}
+.btn.p{background:linear-gradient(150deg,#56d9ff 0%,#2f8bff 55%,#5b6dff 100%);color:#031024;box-shadow:0 10px 30px -10px var(--glow),inset 0 1px 0 rgba(255,255,255,.4)}
+.btn.p:hover{box-shadow:0 16px 38px -10px var(--glow)}
+.btn.g{background:rgba(150,175,255,.08);color:var(--text);border:1px solid rgba(150,175,255,.2)}
+.btn.g:hover{border-color:rgba(150,175,255,.38);background:rgba(150,175,255,.12)}
+.btn.o{background:none;color:#b9c7e8;border:1px solid rgba(150,175,255,.16)}
+.btn.o:hover{color:var(--text);border-color:rgba(150,175,255,.34)}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:36px}
+.stat{border:1px solid rgba(150,175,255,.13);background:linear-gradient(170deg,rgba(18,27,58,.72),rgba(9,13,30,.6));border-radius:16px;padding:12px 22px;min-width:122px;backdrop-filter:blur(8px)}
+.stat b{display:block;font-family:var(--disp);font-size:22px;font-weight:700;letter-spacing:0;
+  background:linear-gradient(100deg,#4fe3ff,#8f6bff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.stat span{font-size:10.5px;color:var(--muted);letter-spacing:1.1px;text-transform:uppercase}
+
+/* ---------- écran / aperçu ---------- */
+.screen{position:relative;margin:46px auto 0;max-width:1020px;padding:8px;border-radius:28px;
+  background:linear-gradient(140deg,#4fe3ff 0%,#2f8bff 32%,#8f6bff 64%,#ff5fa2 100%);
+  box-shadow:0 60px 130px -50px #000,0 0 110px -34px rgba(47,139,255,.65)}
+.screen .in{position:relative;border-radius:21px;overflow:hidden;background:#050916}
+.screen img{display:block;width:100%;height:auto}
+.screen .cap{position:absolute;left:26px;bottom:20px;display:inline-flex;align-items:center;gap:8px;background:rgba(5,9,22,.78);border:1px solid rgba(150,175,255,.22);border-radius:999px;padding:7px 15px;font-size:12px;color:#cfdbf7;letter-spacing:.5px;box-shadow:0 12px 28px -12px #000;backdrop-filter:blur(10px)}
+.screen .cap i{width:6px;height:6px;border-radius:50%;background:var(--ok);display:block;box-shadow:0 0 8px var(--ok)}
+.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:32px}
+.shot{position:relative;border-radius:20px;overflow:hidden;border:1px solid rgba(150,175,255,.14);background:#070c1c;box-shadow:0 24px 56px -34px #000;transition:transform .2s,border-color .2s,box-shadow .2s}
+.shot:hover{transform:translateY(-4px);border-color:rgba(79,227,255,.5);box-shadow:0 26px 60px -30px rgba(47,139,255,.5)}
+.shot img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#050916}
+.shot .lbl{position:absolute;left:11px;bottom:11px;background:rgba(4,7,18,.82);border:1px solid rgba(150,175,255,.2);border-radius:10px;padding:5px 12px;font:600 11.5px var(--font);letter-spacing:.4px;color:var(--text);backdrop-filter:blur(10px)}
+
+/* ---------- sections ---------- */
+section{padding:70px 0;position:relative}
+section h2{font-family:var(--disp);font-weight:700;font-size:clamp(25px,3.6vw,38px);letter-spacing:-.3px;line-height:1.16;margin:0 0 10px}
+.kicker{display:inline-flex;align-items:center;gap:8px;color:var(--cyan);font:600 11.5px var(--font);letter-spacing:2.8px;text-transform:uppercase;margin-bottom:12px}
+.kicker::before{content:"";width:18px;height:1.5px;background:linear-gradient(90deg,var(--cyan),var(--violet));border-radius:2px}
+.lead{color:#a3b2d6;max-width:680px;line-height:1.72;font-size:15.5px;font-weight:300}
+.proj{display:grid;grid-template-columns:1.15fr .85fr;gap:30px;align-items:start;margin-top:26px}
+.proj .txt p{color:#a3b2d6;line-height:1.78;font-size:15.5px;font-weight:300;margin:0 0 16px}
+.proj .txt p b{color:var(--text);font-weight:600}
+.card{background:linear-gradient(165deg,rgba(18,27,58,.74),rgba(8,12,28,.8));border:1px solid rgba(150,175,255,.14);border-radius:22px;padding:22px 24px;backdrop-filter:blur(12px);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.card h3{margin:0 0 14px;font-size:13px;letter-spacing:1.8px;color:var(--text)}
+.card ul{margin:0;padding:0;list-style:none}
+.card li{display:flex;gap:10px;align-items:baseline;padding:8px 0;color:#a9b8da;font-size:14px;line-height:1.5;border-bottom:1px dashed rgba(150,175,255,.12)}
+.card li:last-child{border:0}
+.card li::before{content:"";width:6px;height:6px;border-radius:2px;background:linear-gradient(140deg,var(--cyan),var(--violet));flex:0 0 auto;transform:translateY(-2px) rotate(45deg)}
+
+/* ---------- carte projet partenaire ---------- */
+.basecard{display:flex;gap:26px;align-items:center;flex-wrap:wrap;margin-top:30px;padding:26px 28px;border-radius:24px;
+  background:linear-gradient(135deg,rgba(47,139,255,.18),rgba(12,18,38,.92) 46%,rgba(143,107,255,.16));border:1px solid rgba(79,227,255,.3);box-shadow:0 30px 70px -44px rgba(47,139,255,.7)}
+.basecard .bt{flex:1;min-width:260px}
+.basecard h3{margin:0 0 8px;font-family:var(--disp);font-size:21px;letter-spacing:.2px;color:var(--text)}
+.basecard h3 span{background:linear-gradient(100deg,var(--cyan),var(--violet));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.basecard p{margin:0;color:#a9b8da;font-size:14px;line-height:1.72;font-weight:300;max-width:560px}
+.basecard p code{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;color:var(--cyan);background:rgba(79,227,255,.1);border:1px solid rgba(79,227,255,.2);border-radius:6px;padding:1px 6px}
+.baselinks{display:flex;gap:10px;flex-wrap:wrap}
+
+/* ---------- features ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:30px}
+.f{background:linear-gradient(165deg,rgba(16,25,54,.72),rgba(8,12,28,.74));border:1px solid rgba(150,175,255,.12);border-radius:22px;padding:22px 22px 20px;transition:border-color .2s,transform .2s,box-shadow .2s;position:relative;overflow:hidden}
+.f::after{content:"";position:absolute;inset:0;background:radial-gradient(circle 160px at 88% -12%,rgba(79,227,255,.22),transparent);opacity:0;transition:opacity .25s;pointer-events:none}
+.f:hover{border-color:rgba(79,227,255,.42);transform:translateY(-3px);box-shadow:0 22px 46px -28px rgba(47,139,255,.55)}
+.f:hover::after{opacity:1}
+.f .ic{width:46px;height:46px;border-radius:14px;background:linear-gradient(150deg,rgba(79,227,255,.2),rgba(143,107,255,.2));border:1px solid rgba(150,175,255,.2);display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.f .ic svg{width:22px;height:22px;stroke:var(--cyan);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.f h3{margin:0 0 8px;font-size:16px;font-weight:600}
+.f p{margin:0;color:#9dadcf;font-size:13.5px;line-height:1.66;font-weight:300}
+
+/* ---------- versions ---------- */
+.latest{margin-top:28px;border-radius:24px;padding:1.5px;background:linear-gradient(120deg,var(--cyan),rgba(47,139,255,.25) 45%,var(--violet))}
+.latest .in{background:#0a1024;border-radius:23px;padding:24px 26px;display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.latest .tag{font:700 10px var(--font);letter-spacing:2px;color:var(--ok);border:1px solid rgba(61,220,151,.45);border-radius:999px;padding:5px 13px}
+.latest .v{font-family:var(--disp);font-weight:700;font-size:30px;color:var(--text);line-height:1}
+.latest .d{color:#a3b2d6;font-size:13.5px;flex:1;min-width:220px;line-height:1.62;font-weight:300}
+.latest .go{margin-left:auto}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px;margin-top:28px}
+.chip{position:relative;display:flex;justify-content:center;align-items:center;height:46px;border:1px solid rgba(150,175,255,.14);border-radius:13px;background:rgba(12,18,38,.72);
+      font-family:var(--disp);font-weight:600;font-size:12.5px;letter-spacing:.2px;color:#a9b8da;transition:all .15s}
+.chip:hover{color:#fff;border-color:var(--cyan);background:var(--panel2);transform:translateY(-2px);box-shadow:0 10px 22px -12px var(--glow)}
+.chip.hot{color:var(--cyan);border-color:rgba(79,227,255,.55);background:rgba(47,139,255,.12)}
+.chip small{position:absolute;top:-8px;right:8px;background:linear-gradient(120deg,var(--cyan),var(--violet));color:#04101f;font:700 7.5px var(--font);letter-spacing:1.1px;border-radius:999px;padding:2px 7px}
+.vnote{color:var(--muted);font-size:12.5px;margin-top:16px;line-height:1.7}
+.vnote a{text-decoration:underline;text-underline-offset:3px}
+
+/* ---------- support ---------- */
+.support .card{margin-top:28px;display:flex;gap:24px;align-items:center;flex-wrap:wrap;padding:26px 28px}
+.support .card .tx{flex:1;min-width:240px}
+.support h3{margin:0 0 8px;font-size:18px;letter-spacing:0}
+.support p{margin:0;color:#a3b2d6;font-size:14px;line-height:1.65;font-weight:300}
+.dc{display:inline-flex;align-items:center;gap:10px}
+.dc svg{width:20px;height:20px;fill:#031024}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid rgba(150,175,255,.1);padding:34px 0 46px;color:var(--muted);font-size:12.5px;position:relative;z-index:1}
+footer .wrap{display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+footer a{color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+footer a:hover{color:var(--text)}
+
+/* ---------- modales ---------- */
+.ovl{position:fixed;inset:0;background:rgba(2,4,12,.8);backdrop-filter:blur(10px);z-index:100;display:none;align-items:center;justify-content:center;padding:22px}
+.ovl.on{display:flex}
+.modal{background:linear-gradient(170deg,#121b3a,#0a1024);border:1px solid rgba(150,175,255,.2);border-radius:24px;max-width:460px;width:100%;padding:30px 30px 26px;box-shadow:0 40px 90px -24px #000,0 0 60px -30px var(--glow);position:relative}
+.modal h3{margin:0 0 10px;font-size:19px}
+.modal p{margin:0 0 18px;color:#a3b2d6;font-size:14px;line-height:1.7;font-weight:300}
+.pseudo{display:flex;gap:8px;align-items:center;background:rgba(8,12,28,.8);border:1px solid var(--line);border-radius:13px;padding:12px 16px;margin-bottom:14px}
+.pseudo b{font-family:var(--disp);font-size:15px;letter-spacing:1.2px;color:var(--text)}
+.pseudo button{margin-left:auto;background:linear-gradient(140deg,#4fe3ff,#2f8bff);color:#031024;border:0;border-radius:9px;font:600 12px var(--font);padding:8px 14px;cursor:pointer}
+.pseudo button:hover{filter:brightness(1.1)}
+.modal .note{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:0}
+.modal .x,.pmodal .x{position:absolute;top:14px;right:14px;background:none;border:0;color:var(--muted);font-size:22px;cursor:pointer;line-height:1}
+.modal .x:hover,.pmodal .x:hover{color:var(--text)}
+
+.povl{background:rgba(2,4,12,.86)}
+.pmodal{background:linear-gradient(170deg,#121b3a,#0a1024);border:1px solid rgba(150,175,255,.2);border-radius:26px;max-width:740px;width:100%;padding:30px 28px 28px;box-shadow:0 40px 100px -24px #000,0 0 80px -40px var(--violet);position:relative;
+        opacity:0;transform:scale(.92) translateY(18px);transition:opacity .3s,transform .45s cubic-bezier(.18,.9,.27,1.18)}
+.povl.on .pmodal{opacity:1;transform:none}
+.pmodal h3{margin:0 0 6px;font-size:21px;text-align:center}
+.pmodal .psub{margin:0 0 22px;color:#a3b2d6;font-size:13.5px;text-align:center;font-weight:300}
+.pcols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pcard{position:relative;background:rgba(8,12,28,.78);border:1px solid var(--line);border-radius:20px;padding:20px 20px 18px;overflow:hidden;opacity:0;transform:translateY(22px)}
+.povl.on .pcard{animation:prise .55s cubic-bezier(.2,.85,.3,1.15) forwards}
+.povl.on .pcard.steam{animation-delay:.14s}
+@keyframes prise{to{opacity:1;transform:none}}
+.pcard::before{content:"";position:absolute;inset:0;background:radial-gradient(circle 150px at 82% -12%,var(--pc),transparent 75%);opacity:.18;pointer-events:none}
+.pcard.web{--pc:#4fe3ff}
+.pcard.steam{--pc:#8f6bff}
+.pcard:hover{border-color:color-mix(in srgb,var(--pc) 55%,transparent);box-shadow:0 18px 42px -22px var(--pc);transform:translateY(-3px);transition:all .25s}
+.pic{width:46px;height:46px;border-radius:14px;background:color-mix(in srgb,var(--pc) 16%,transparent);border:1px solid color-mix(in srgb,var(--pc) 40%,transparent);display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.pic svg{width:24px;height:24px;stroke:var(--pc);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.pcard h4{margin:0 0 4px;font-size:17px;display:flex;align-items:center;gap:8px}
+.pcard h4 small{font:600 9px var(--font);letter-spacing:1.5px;color:var(--pc);border:1px solid color-mix(in srgb,var(--pc) 45%,transparent);border-radius:999px;padding:3px 9px}
+.pcard ol{margin:12px 0 16px;padding:0;list-style:none;counter-reset:et}
+.pcard ol li{counter-increment:et;display:flex;gap:11px;align-items:baseline;color:#a3b2d6;font-size:13px;line-height:1.6;padding:7px 0;border-top:1px dashed rgba(150,175,255,.13)}
+.pcard ol li::before{content:counter(et);flex:0 0 auto;width:21px;height:21px;border-radius:50%;background:color-mix(in srgb,var(--pc) 18%,transparent);
+     border:1px solid color-mix(in srgb,var(--pc) 45%,transparent);color:var(--pc);font:700 11px var(--font);display:flex;align-items:center;justify-content:center;transform:translateY(3px)}
+.pcard ol li b{color:var(--text);font-weight:600}
+.pgo{display:flex;justify-content:center}
+.pgo .btn{width:100%}
+.pcard .mini{display:block;text-align:center;margin-top:10px;font-size:11.5px;color:var(--muted)}
+.pcard .mini a{color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.pcard .mini a:hover{color:var(--text)}
+
+/* ---------- reveal ---------- */
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+
+@media(max-width:960px){
+  .proj{grid-template-columns:1fr}
+  .shots{grid-template-columns:1fr 1fr}
+  nav .links a{display:none}
+  header{padding:54px 0 24px}
+}
+@media(max-width:600px){
+  .shots{grid-template-columns:1fr}
+  .stats{gap:8px}.stat{min-width:104px;padding:10px 14px}
+  .latest .in{gap:14px}.latest .v{font-size:24px}.latest .go{margin-left:0;width:100%}
+  .btn{padding:12px 18px;font-size:13.5px}
+  .pcols{grid-template-columns:1fr}
+  .pmodal{padding:22px 18px 20px}
+  .basecard{padding:20px}
+  .hero-shapes{display:none}
+  .logo small{display:none}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="logo" href="#top">
+      <span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.6 3.6 11 9.2H4.2L7.6 3.6Z"/><circle cx="17.2" cy="6.5" r="3.1"/><path d="M4.4 14.8l5.4 5.4M9.8 14.8l-5.4 5.4"/><rect x="14.2" y="14.8" width="5.6" height="5.6" rx="1"/></svg></span>
+      PS5 LAUNCHER <small>by KROSOVO</small>
+    </a>
+    <div class="links">
+      <a href="#apercu" data-fr="Aperçu" data-en="Preview">Aperçu</a>
+      <a href="#projet" data-fr="Le projet" data-en="The project">Le projet</a>
+      <a href="#steam" data-fr="Steam Big Picture" data-en="Steam Big Picture">Steam Big Picture</a>
+      <a href="#fonctionnalites" data-fr="Fonctionnalités" data-en="Features">Fonctionnalités</a>
+      <a href="#versions" data-fr="Versions" data-en="Versions">Versions</a>
+      <a href="#support" data-fr="Support" data-en="Support">Support</a>
+      <div class="lang" role="group" aria-label="Language">
+        <button id="langFr" class="on" onclick="setLang('fr')">FR</button>
+        <button id="langEn" onclick="setLang('en')">EN</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<header id="top">
+  <div class="hero-shapes" aria-hidden="true">
+    <svg class="s1" viewBox="0 0 24 24"><path d="M12 3.5 21 19.5H3L12 3.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+    <svg class="s2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+    <svg class="s3" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <svg class="s4" viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+  </div>
+  <div class="wrap">
+    <span class="badge"><span class="dot"></span><span data-fr="La console, dans une seule page HTML" data-en="The console, in a single HTML page">La console, dans une seule page HTML</span></span>
+    <h1>PS5 <span class="ac">GAME</span><br>LAUNCHER</h1>
+    <p class="tagline" data-fr="L'accueil de la PS5 reconstruit à la main dans une page HTML autonome : rangée de tuiles, hub du jeu, Explore, bibliothèque, manette DualSense et clavier — plus un thème complet pour Steam Big Picture."
+       data-en="The PS5 home screen rebuilt by hand in a standalone HTML page: tile row, game hub, Explore, library, DualSense controller and keyboard — plus a full theme for Steam Big Picture.">
+      L'accueil de la PS5 reconstruit à la main dans une page HTML autonome : rangée de tuiles, hub du jeu, Explore, bibliothèque, manette DualSense et clavier — plus un thème complet pour Steam Big Picture.</p>
+    <div class="cta">
+      <button class="btn p" onclick="openPlatform()">▶ <span data-fr="Ouvrir le launcher" data-en="Open the launcher">Ouvrir le launcher</span></button>
+      <a class="btn g" href="#steam"><span data-fr="Thème Steam Big Picture" data-en="Steam Big Picture theme">Thème Steam Big Picture</span></a>
+      <button class="btn o" onclick="openModal()"><span data-fr="Signaler un problème" data-en="Report an issue">Signaler un problème</span></button>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>22</b><span data-fr="jeux avec jaquettes" data-en="games with key art">jeux avec jaquettes</span></div>
+      <div class="stat"><b>1</b><span data-fr="fichier HTML" data-en="HTML file">fichier HTML</span></div>
+      <div class="stat"><b>0</b><span data-fr="installation" data-en="install needed">installation</span></div>
+      <div class="stat"><b>100 %</b><span data-fr="manette &amp; clavier" data-en="controller &amp; keyboard">manette &amp; clavier</span></div>
+    </div>
+    <div class="screen">
+      <div class="in">
+        <img src="assets/replica-gta6.jpg" alt="Accueil du PS5 Game Launcher avec Grand Theft Auto VI sélectionné" loading="eager">
+        <span class="cap"><i></i><span data-fr="Accueil — Grand Theft Auto VI" data-en="Home — Grand Theft Auto VI">Accueil — Grand Theft Auto VI</span></span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section id="apercu" style="padding-top:46px">
+  <div class="wrap">
+    <div class="kicker" data-fr="Aperçu" data-en="Preview">Aperçu</div>
+    <h2 data-fr="Le launcher en images" data-en="The launcher in pictures">Le launcher en images</h2>
+    <div class="shots">
+      <div class="shot"><img src="assets/replica-explore.jpg" alt="Tuile Explore et tableau de bord en verre" loading="lazy"><span class="lbl" data-fr="Explore &amp; tableau de bord" data-en="Explore &amp; dashboard">Explore &amp; tableau de bord</span></div>
+      <div class="shot"><img src="assets/replica-gta5.jpg" alt="Hub du jeu avec les boutons Play et Options" loading="lazy"><span class="lbl" data-fr="Hub du jeu &amp; actions" data-en="Game hub &amp; actions">Hub du jeu &amp; actions</span></div>
+      <div class="shot"><img src="assets/replica-library.jpg" alt="Grille Game Library avec les 22 jaquettes" loading="lazy"><span class="lbl" data-fr="Game Library — 22 jeux" data-en="Game Library — 22 games">Game Library — 22 jeux</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="projet">
+  <div class="wrap">
+    <div class="kicker" data-fr="Le projet" data-en="The project">Le projet</div>
+    <h2 data-fr="L'accueil PS5, reconstruit à la main" data-en="The PS5 home screen, rebuilt by hand">L'accueil PS5, reconstruit à la main</h2>
+    <div class="proj">
+      <div class="txt">
+        <p data-fr="<b>PS5 Game Launcher</b> reproduit l'interface d'accueil de la PS5 dans une <b>page HTML unique</b> : barre du haut (Games / Media, recherche, réglages, icônes Xbox / PS3 / PS4 / PS2 / Switch, profil, horloge), rangée de tuiles carrées avec anneau de focus conique, libellé et badge, fond plein écran avec l'illustration du jeu, et hub <b>Play / Options</b> avec ses cartes Your Activity, About et Game Details."
+           data-en="<b>PS5 Game Launcher</b> recreates the PS5 home screen in a <b>single HTML page</b>: top bar (Games / Media, search, settings, Xbox / PS3 / PS4 / PS2 / Switch icons, profile, clock), a row of square tiles with a conic focus ring, label and badge, full-screen key art and a <b>Play / Options</b> hub with Your Activity, About and Game Details cards.">
+          <b>PS5 Game Launcher</b> reproduit l'interface d'accueil de la PS5 dans une <b>page HTML unique</b> : barre du haut (Games / Media, recherche, réglages, icônes Xbox / PS3 / PS4 / PS2 / Switch, profil, horloge), rangée de tuiles carrées avec anneau de focus conique, libellé et badge, fond plein écran avec l'illustration du jeu, et hub <b>Play / Options</b> avec ses cartes Your Activity, About et Game Details.</p>
+        <p data-fr="Tout est fait main en HTML, CSS et JavaScript, sans framework ni étape de build : la page s'ouvre d'un double-clic. Les 22 jeux (Astro Bot, GTA VI, Forza Horizon 6, The Witcher 4, EA Sports FC 27, Elden Ring…) affichent leurs vraies jaquettes et illustrations, et chaque écran s'anime comme sur la console."
+           data-en="Everything is hand-built in HTML, CSS and JavaScript, with no framework and no build step: just open the page. The 22 games (Astro Bot, GTA VI, Forza Horizon 6, The Witcher 4, EA Sports FC 27, Elden Ring…) show their real covers and key art, and every screen animates like on the console.">
+          Tout est fait main en HTML, CSS et JavaScript, sans framework ni étape de build : la page s'ouvre d'un double-clic. Les 22 jeux (Astro Bot, GTA VI, Forza Horizon 6, The Witcher 4, EA Sports FC 27, Elden Ring…) affichent leurs vraies jaquettes et illustrations, et chaque écran s'anime comme sur la console.</p>
+        <p data-fr="Bonus : un <b>thème complet pour Steam Big Picture</b> importe cet accueil dans Steam avec les vrais jeux de la bibliothèque — Paramètres, Bibliothèque, Téléchargements, Médias, pages de jeu et menu principal compris."
+           data-en="Bonus: a <b>full theme for Steam Big Picture</b> brings this home screen into Steam with your real library — Settings, Library, Downloads, Media, game pages and main menu included.">
+          Bonus : un <b>thème complet pour Steam Big Picture</b> importe cet accueil dans Steam avec les vrais jeux de la bibliothèque — Paramètres, Bibliothèque, Téléchargements, Médias, pages de jeu et menu principal compris.</p>
+      </div>
+      <div class="card">
+        <h3 data-fr="EN RÉSUMÉ" data-en="IN SHORT">EN RÉSUMÉ</h3>
+        <ul>
+          <li data-fr="Accueil PS5 fidèle : barre du haut, tuiles 92 px, anneau de focus, hub" data-en="Faithful PS5 home: top bar, 92px tiles, focus ring, hub">Accueil PS5 fidèle : barre du haut, tuiles 92 px, anneau de focus, hub</li>
+          <li data-fr="22 jeux avec jaquettes, illustrations et descriptions réelles" data-en="22 games with real covers, key art and descriptions">22 jeux avec jaquettes, illustrations et descriptions réelles</li>
+          <li data-fr="Vues Explore, Game Hub, Game Library et Media" data-en="Explore, Game Hub, Game Library and Media views">Vues Explore, Game Hub, Game Library et Media</li>
+          <li data-fr="Écran de bienvenue, build-in de l'accueil et overlay de lancement" data-en="Welcome screen, home build-in and launch overlay">Écran de bienvenue, build-in de l'accueil et overlay de lancement</li>
+          <li data-fr="Manette DualSense / Xbox / standard + clavier et Steam Input" data-en="DualSense / Xbox / standard controller + keyboard and Steam Input">Manette DualSense / Xbox / standard + clavier et Steam Input</li>
+          <li data-fr="Un seul fichier HTML — aucune installation, aucun build" data-en="One HTML file — no install, no build">Un seul fichier HTML — aucune installation, aucun build</li>
+          <li data-fr="Thème Steam Big Picture : accueil, paramètres, bibliothèque, pages de jeu" data-en="Steam Big Picture theme: home, settings, library, game pages">Thème Steam Big Picture : accueil, paramètres, bibliothèque, pages de jeu</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="steam">
+  <div class="wrap">
+    <div class="kicker" data-fr="Bonus Steam" data-en="Steam bonus">Bonus Steam</div>
+    <h2 data-fr="Le même accueil, dans Steam Big Picture" data-en="The same home screen, inside Steam Big Picture">Le même accueil, dans Steam Big Picture</h2>
+    <p class="lead" data-fr="Le dossier steam-bigpicture-theme contient un thème injecté à la volée dans Steam Big Picture : l'accueil devient une copie exacte de la réplique, pilotée par les jeux récents de Steam. Les autres écrans passent en verre PS5 : Paramètres, Bibliothèque, Téléchargements, Médias, pages de jeu et menu principal."
+       data-en="The steam-bigpicture-theme folder holds a theme injected on the fly into Steam Big Picture: the home screen becomes an exact copy of the replica, driven by Steam's recent games. Other screens switch to PS5 glass: Settings, Library, Downloads, Media, game pages and main menu.">
+      Le dossier steam-bigpicture-theme contient un thème injecté à la volée dans Steam Big Picture : l'accueil devient une copie exacte de la réplique, pilotée par les jeux récents de Steam. Les autres écrans passent en verre PS5 : Paramètres, Bibliothèque, Téléchargements, Médias, pages de jeu et menu principal.</p>
+    <div class="shots">
+      <div class="shot"><img src="assets/steam-accueil.jpg" alt="Accueil Steam Big Picture thémé avec GTA VI en jeu non Steam" loading="lazy"><span class="lbl" data-fr="Accueil — GTA VI (non Steam)" data-en="Home — GTA VI (non-Steam)">Accueil — GTA VI (non Steam)</span></div>
+      <div class="shot"><img src="assets/steam-parametres.jpg" alt="Écran Paramètres de Steam Big Picture en verre PS5" loading="lazy"><span class="lbl" data-fr="Paramètres" data-en="Settings">Paramètres</span></div>
+      <div class="shot"><img src="assets/steam-bibliotheque.jpg" alt="Bibliothèque Steam Big Picture avec jaquettes arrondies" loading="lazy"><span class="lbl" data-fr="Bibliothèque" data-en="Library">Bibliothèque</span></div>
+      <div class="shot"><img src="assets/steam-page-jeu.jpg" alt="Page de jeu Steam Big Picture façon PS5" loading="lazy"><span class="lbl" data-fr="Page de jeu" data-en="Game page">Page de jeu</span></div>
+      <div class="shot"><img src="assets/steam-menu.jpg" alt="Menu principal latéral de Steam Big Picture en verre marine" loading="lazy"><span class="lbl" data-fr="Menu principal" data-en="Main menu">Menu principal</span></div>
+      <div class="shot"><img src="assets/steam-nonsteam.jpg" alt="GTA VI dans la bibliothèque Non Steam de Steam" loading="lazy"><span class="lbl" data-fr="Non Steam — GTA VI" data-en="Non-Steam — GTA VI">Non Steam — GTA VI</span></div>
+    </div>
+    <div class="basecard">
+      <div class="bt">
+        <h3>THÈME <span>STEAM</span> BIG PICTURE</h3>
+        <p data-fr="Injecté via le port de débogage local de Steam (<code>-cef-enable-debugging</code>, port 8080) sans modifier l'installation. GTA VI est ajouté comme jeu non Steam (raccourci « VODKA (quick play) ») avec les visuels de la réplique."
+           data-en="Injected through Steam's local debugging port (<code>-cef-enable-debugging</code>, port 8080) without touching the Steam installation. GTA VI is added as a non-Steam game (the “VODKA (quick play)” shortcut) using the replica's artwork.">
+          Injecté via le port de débogage local de Steam (<code>-cef-enable-debugging</code>, port 8080) sans modifier l'installation. GTA VI est ajouté comme jeu non Steam (raccourci « VODKA (quick play) ») avec les visuels de la réplique.</p>
+      </div>
+      <div class="baselinks">
+        <a class="btn p" href="https://github.com/KROSOVO/ps5-game-launcher/blob/main/steam-bigpicture-theme/README.md"><span data-fr="Guide du thème" data-en="Theme guide">Guide du thème</span> ↗</a>
+        <a class="btn g" href="https://github.com/KROSOVO/ps5-game-launcher/tree/main/steam-bigpicture-theme"><span data-fr="Voir les fichiers" data-en="Browse the files">Voir les fichiers</span> ↗</a>
+        <a class="btn o" href="steam-bigpicture-theme/captures/steam-accueil.jpg"><span data-fr="Agrandir l'accueil" data-en="Enlarge the home shot">Agrandir l'accueil</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="fonctionnalites" style="padding-top:26px">
+  <div class="wrap">
+    <div class="kicker" data-fr="Fonctionnalités" data-en="Features">Fonctionnalités</div>
+    <h2 data-fr="Tout l'accueil PS5, sans rien laisser de côté" data-en="The whole PS5 home, nothing left out">Tout l'accueil PS5, sans rien laisser de côté</h2>
+    <div class="grid">
+      <div class="f"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 4v5"/></svg></div>
+        <h3 data-fr="Accueil fidèle" data-en="Faithful home screen">Accueil fidèle</h3>
+        <p data-fr="Barre du haut complète : onglets Games / Media, recherche, réglages, icônes Xbox / PS3 / PS4 / PS2 / Switch, profil et horloge en direct." data-en="Complete top bar: Games / Media tabs, search, settings, Xbox / PS3 / PS4 / PS2 / Switch icons, profile and live clock.">Barre du haut complète : onglets Games / Media, recherche, réglages, icônes Xbox / PS3 / PS4 / PS2 / Switch, profil et horloge en direct.</p></div>
+      <div class="f"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg></div>
+        <h3 data-fr="22 jeux, vraies jaquettes" data-en="22 games, real key art">22 jeux, vraies jaquettes</h3>
+        <p data-fr="Jaquettes, illustrations, logos, développeurs, éditeurs et descriptions réels — avec un repli automatique si une image ne charge pas." data-en="Real covers, key art, logos, developers, publishers and descriptions — with an automatic fallback if an image fails to load.">Jaquettes, illustrations, logos, développeurs, éditeurs et descriptions réels — avec un repli automatique si une image ne charge pas.</p></div>
+      <div class="f"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5 13.6 13.6 8.5 15.5l1.9-5.1 5.1-1.9Z"/></svg></div>
+        <h3 data-fr="Explore &amp; tableau de bord" data-en="Explore &amp; dashboard">Explore &amp; tableau de bord</h3>
+        <p data-fr="Cartes en verre façon PS5 : activité et temps de jeu, manette, stockage, captures, amis, What's New, Recently Played et téléchargements." data-en="PS5-style glass cards: activity and play time, controller, storage, captures, friends, What's New, Recently Played and downloads.">Cartes en verre façon PS5 : activité et temps de jeu, manette, stockage, captures, amis, What's New, Recently Played et téléchargements.</p></div>
+      <div class="f"><div class="ic"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h9M5 17h11"/><circle cx="18.5" cy="16.5" r="2.5"/></svg></div>
+        <h3 data-fr="Hub du jeu" data-en="Game hub">Hub du jeu</h3>
+        <p data-fr="Titre, bouton Play, Options et cartes Your Activity, About et Game Details (source, développeur, éditeur, App ID)." data-en="Title, Play button, Options and Your Activity, About and Game Details cards (source, developer, publisher, App ID).">Titre, bouton Play, Options et cartes Your Activity, About et Game Details (source, développeur, éditeur, App ID).</p></div>
+      <div class="f"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="8" rx="1.6"/><rect x="14" y="3" width="7" height="8" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg></div>
+        <h3 data-fr="Game Library &amp; Media" data-en="Game Library &amp; Media">Game Library &amp; Media</h3>
+        <p data-fr="Grille complète des jaquettes avec anneau de focus, tri et compteur, plus l'onglet Media et ses tuiles dédiées." data-en="Full cover grid with focus ring, sort and counter, plus the Media tab and its own tiles.">Grille complète des jaquettes avec anneau de focus, tri et compteur, plus l'onglet Media et ses tuiles dédiées.</p></div>
+      <div class="f"><div class="ic"><svg viewBox="0 0 24 24"><path d="M7 7h10a4 4 0 0 1 4 4v1a4 4 0 0 1-7.2 2.4H10.2A4 4 0 0 1 3 12v-1a4 4 0 0 1 4-4Z"/><path d="M7.5 10v4M5.5 12h4M16 11h.01M18 13h.01"/></svg></div>
+        <h3 data-fr="Manette &amp; clavier" data-en="Controller &amp; keyboard">Manette &amp; clavier</h3>
+        <p data-fr="D-pad, stick gauche, boutons PS / Options, navigation spatiale par zones et auto-répétition. Mode clavier Steam Input : Entrée, Espace, Tab, PgUp / PgDn." data-en="D-pad, left stick, PS / Options buttons, zone-based spatial navigation and auto-repeat. Steam Input keyboard mode: Enter, Space, Tab, PgUp / PgDn.">D-pad, stick gauche, boutons PS / Options, navigation spatiale par zones et auto-répétition. Mode clavier Steam Input : Entrée, Espace, Tab, PgUp / PgDn.</p></div>
+      <div class="f"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg></div>
+        <h3 data-fr="Écran de bienvenue" data-en="Welcome screen">Écran de bienvenue</h3>
+        <p data-fr="Sélection de profil façon PS5, puis build-in de l'accueil : la rangée glisse, les tuiles poussent, la barre tombe et le hub monte." data-en="PS5-style profile picker, then the home build-in: the row slides in, tiles grow, the top bar drops and the hub rises.">Sélection de profil façon PS5, puis build-in de l'accueil : la rangée glisse, les tuiles poussent, la barre tombe et le hub monte.</p></div>
+      <div class="f"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3.5 19 6v6c0 4.4-3 7.5-7 8.5-4-1-7-4.1-7-8.5V6l7-2.5Z"/><path d="m9.2 12.2 2 2 3.6-4"/></svg></div>
+        <h3 data-fr="Lancement animé" data-en="Animated launch">Lancement animé</h3>
+        <p data-fr="Overlay plein écran avec l'illustration du jeu, compteur de lancements et transitions façon console, sans jamais couper les animations." data-en="Full-screen overlay with the game's key art, launch counter and console-style transitions, with animations always on.">Overlay plein écran avec l'illustration du jeu, compteur de lancements et transitions façon console, sans jamais couper les animations.</p></div>
+      <div class="f"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></div>
+        <h3 data-fr="Thème Steam Big Picture" data-en="Steam Big Picture theme">Thème Steam Big Picture</h3>
+        <p data-fr="L'accueil exact de la réplique dans Steam, plus Paramètres, Bibliothèque, Téléchargements, Médias, pages de jeu et menu principal en verre PS5." data-en="The replica's exact home screen inside Steam, plus Settings, Library, Downloads, Media, game pages and main menu in PS5 glass.">L'accueil exact de la réplique dans Steam, plus Paramètres, Bibliothèque, Téléchargements, Médias, pages de jeu et menu principal en verre PS5.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="versions">
+  <div class="wrap">
+    <div class="kicker" data-fr="Versions" data-en="Versions">Versions</div>
+    <h2 data-fr="Toutes les versions" data-en="All versions">Toutes les versions</h2>
+    <p class="lead" data-fr="Chaque version publiée reste accessible : la dernière en un clic, les précédentes archivées dans Pre-Releases." data-en="Every published version stays available: the latest in one click, earlier ones archived in Pre-Releases.">Chaque version publiée reste accessible : la dernière en un clic, les précédentes archivées dans Pre-Releases.</p>
+    <div class="latest">
+      <div class="in">
+        <span class="tag" data-fr="DERNIÈRE" data-en="LATEST">DERNIÈRE</span>
+        <span class="v">V1.0.0</span>
+        <span class="d" data-fr="Première version publique : la réplique complète (accueil, Explore, hub, bibliothèque, média, manette et Steam Input) et le thème Steam Big Picture avec GTA VI en jeu non Steam." data-en="First public release: the full replica (home, Explore, hub, library, media, controller and Steam Input) and the Steam Big Picture theme with GTA VI as a non-Steam game.">Première version publique : la réplique complète (accueil, Explore, hub, bibliothèque, média, manette et Steam Input) et le thème Steam Big Picture avec GTA VI en jeu non Steam.</span>
+        <a class="btn p go" href="Pre-Releases/V1.0.0.html"><span data-fr="Ouvrir" data-en="Open">Ouvrir</span> →</a>
+      </div>
+    </div>
+    <div class="chips">
+      <a class="chip hot" href="Pre-Releases/V1.0.0.html" title="V1.0.0"><small>DERNIÈRE</small>V1.0.0</a>
+    </div>
+    <p class="vnote" data-fr="Astuce : la dernière version est aussi disponible via <a href=&quot;app/&quot;>app/</a>. Les archives ZIP de chaque version sont jointes aux <a href=&quot;https://github.com/KROSOVO/ps5-game-launcher/releases&quot;>releases GitHub</a>."
+       data-en="Tip: the latest version is also available at <a href=&quot;app/&quot;>app/</a>. ZIP archives of each version are attached to the <a href=&quot;https://github.com/KROSOVO/ps5-game-launcher/releases&quot;>GitHub releases</a>.">
+      Astuce : la dernière version est aussi disponible via <a href="app/">app/</a>. Les archives ZIP de chaque version sont jointes aux <a href="https://github.com/KROSOVO/ps5-game-launcher/releases">releases GitHub</a>.</p>
+  </div>
+</section>
+
+<section id="support" class="support" style="padding-top:24px">
+  <div class="wrap">
+    <div class="kicker" data-fr="Support" data-en="Support">Support</div>
+    <h2 data-fr="Un problème ? Une idée ?" data-en="An issue? An idea?">Un problème ? Une idée ?</h2>
+    <p class="lead" data-fr="Ce projet évolue grâce aux retours : bug, suggestion, demande de fonctionnalité — écrivez-moi directement sur Discord." data-en="This project grows thanks to your feedback: bugs, suggestions, feature requests — message me directly on Discord.">Ce projet évolue grâce aux retours : bug, suggestion, demande de fonctionnalité — écrivez-moi directement sur Discord.</p>
+    <div class="card">
+      <div class="tx">
+        <h3 data-fr="Signaler un problème" data-en="Report an issue">Signaler un problème</h3>
+        <p data-fr="Cliquez ci-dessous : rejoignez le serveur Discord du projet ou copiez mon pseudo et décrivez votre souci (version, navigateur ou manette, étapes pour reproduire)." data-en="Click below: join the project's Discord server or copy my username and describe your issue (version, browser or controller, steps to reproduce).">Cliquez ci-dessous : rejoignez le serveur Discord du projet ou copiez mon pseudo et décrivez votre souci (version, navigateur ou manette, étapes pour reproduire).</p>
+      </div>
+      <button class="btn p dc" onclick="openModal()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.93-1.51 13.78 13.78 0 0 0-.64 1.28 18.27 18.27 0 0 0-5.5 0 12.64 12.64 0 0 0-.64-1.28h-.05A19.74 19.74 0 0 0 3.64 4.4 20.34 20.34 0 0 0 .1 18.06a19.9 19.9 0 0 0 6.07 3.03 14.55 14.55 0 0 0 1.3-2.1 12.9 12.9 0 0 1-2.05-.98c.17-.12.34-.25.5-.38a14.2 14.2 0 0 0 12.16 0c.17.13.33.26.5.38a12.94 12.94 0 0 1-2.05.98 14.4 14.4 0 0 0 1.3 2.1 19.84 19.84 0 0 0 6.07-3.03 20.29 20.29 0 0 0-3.58-13.69ZM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42s.95-2.43 2.16-2.43 2.18 1.09 2.16 2.43c0 1.34-.95 2.42-2.16 2.42Zm7.97 0c-1.18 0-2.16-1.08-2.16-2.42s.95-2.43 2.16-2.43 2.18 1.09 2.16 2.43c0 1.33-.96 2.42-2.16 2.42Z"/></svg>
+        <span data-fr="Me contacter sur Discord" data-en="Contact me on Discord">Me contacter sur Discord</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span data-fr="PS5 Game Launcher — projet personnel de KROSOVO, non affilié à Sony Interactive Entertainment. PS5, DualSense et Steam sont des marques de leurs propriétaires respectifs." data-en="PS5 Game Launcher — a personal project by KROSOVO, not affiliated with Sony Interactive Entertainment. PS5, DualSense and Steam are trademarks of their respective owners.">PS5 Game Launcher — projet personnel de KROSOVO, non affilié à Sony Interactive Entertainment. PS5, DualSense et Steam sont des marques de leurs propriétaires respectifs.</span>
+    <span><a href="https://github.com/KROSOVO/ps5-game-launcher">GitHub</a> · <a href="app/" data-fr="Application" data-en="App">Application</a> · <a href="#steam" data-fr="Thème Steam" data-en="Steam theme">Thème Steam</a> · <a href="conditions.html" data-fr="Conditions d'utilisation" data-en="Terms of use">Conditions d'utilisation</a></span>
+  </div>
+</footer>
+
+<!-- Contact Discord -->
+<div class="ovl" id="ovl" role="dialog" aria-modal="true" aria-labelledby="mTitle" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <button class="x" onclick="closeModal()" aria-label="Fermer">×</button>
+    <h3 id="mTitle" data-fr="Contact Discord" data-en="Discord contact">Contact Discord</h3>
+    <p data-fr="Pour signaler un problème ou proposer une amélioration, rejoignez le serveur du projet ou contactez-moi directement sur Discord :" data-en="To report an issue or suggest an improvement, join the project's server or reach out to me directly on Discord:">Pour signaler un problème ou proposer une amélioration, rejoignez le serveur du projet ou contactez-moi directement sur Discord :</p>
+    <div class="pseudo"><b id="dcName">KROSOVO</b><button id="copyBtn" onclick="copyDc()" data-fr="Copier" data-en="Copy">Copier</button></div>
+    <a class="btn p" style="display:flex;justify-content:center;width:100%;margin-bottom:16px" href="https://discord.gg/fyZXHnyAHT" target="_blank" rel="noopener"><span data-fr="Rejoindre le serveur Discord ↗" data-en="Join the Discord server ↗">Rejoindre le serveur Discord ↗</span></a>
+    <p class="note" data-fr="Décrivez votre problème avec le plus de détails possible : version utilisée, navigateur ou manette, ce que vous faisiez et ce qui s'est passé. Pour le thème Steam, précisez la version de Steam et l'écran concerné." data-en="Describe your issue in as much detail as possible: version used, browser or controller, what you were doing and what happened. For the Steam theme, mention your Steam version and the screen involved.">Décrivez votre problème avec le plus de détails possible : version utilisée, navigateur ou manette, ce que vous faisiez et ce qui s'est passé. Pour le thème Steam, précisez la version de Steam et l'écran concerné.</p>
+  </div>
+</div>
+
+<!-- Choisir comment lancer -->
+<div class="ovl povl" id="povl" role="dialog" aria-modal="true" aria-labelledby="pTitle" onclick="if(event.target===this)closePlatform()">
+  <div class="pmodal">
+    <button class="x" onclick="closePlatform()" aria-label="Fermer">×</button>
+    <h3 id="pTitle" data-fr="Choisissez votre façon de jouer" data-en="Choose how to play">Choisissez votre façon de jouer</h3>
+    <p class="psub" data-fr="Deux façons de lancer le PS5 Game Launcher — dans le navigateur ou directement dans Steam." data-en="Two ways to run PS5 Game Launcher — in your browser or right inside Steam.">Deux façons de lancer le PS5 Game Launcher — dans le navigateur ou directement dans Steam.</p>
+    <div class="pcols">
+      <div class="pcard web">
+        <div class="pic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg></div>
+        <h4><span data-fr="Dans le navigateur" data-en="In your browser">Dans le navigateur</span> <small data-fr="IMMÉDIAT" data-en="INSTANT">IMMÉDIAT</small></h4>
+        <ol>
+          <li><span data-fr="Ouvrez le launcher dans <b>Chrome, Edge ou Brave</b>" data-en="Open the launcher in <b>Chrome, Edge or Brave</b>">Ouvrez le launcher dans <b>Chrome, Edge ou Brave</b></span></li>
+          <li><span data-fr="Choisissez le profil <b>Player</b> sur l'écran de bienvenue" data-en="Pick the <b>Player</b> profile on the welcome screen">Choisissez le profil <b>Player</b> sur l'écran de bienvenue</span></li>
+          <li><span data-fr="Naviguez aux <b>flèches</b> ou à la <b>manette</b> : Entrée / ✕ pour valider, Espace / ○ pour revenir" data-en="Navigate with the <b>arrow keys</b> or a <b>controller</b>: Enter / ✕ to confirm, Space / ○ to go back">Naviguez aux <b>flèches</b> ou à la <b>manette</b> : Entrée / ✕ pour valider, Espace / ○ pour revenir</span></li>
+        </ol>
+        <div class="pgo"><a class="btn p" href="app/"><span data-fr="Ouvrir le launcher →" data-en="Open the launcher →">Ouvrir le launcher →</span></a></div>
+        <span class="mini"><span data-fr="Une connexion Internet est nécessaire pour les jaquettes." data-en="An Internet connection is needed for the artwork.">Une connexion Internet est nécessaire pour les jaquettes.</span></span>
+      </div>
+      <div class="pcard steam">
+        <div class="pic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2.5"/><path d="M8 21h8M12 17v4M7.5 9.5h3M9 8v3"/><circle cx="15.4" cy="10.4" r=".6" fill="currentColor"/><circle cx="17.2" cy="12" r=".6" fill="currentColor"/></svg></div>
+        <h4><span data-fr="Sur PC avec Steam" data-en="On PC with Steam">Sur PC avec Steam</span> <small data-fr="THÈME" data-en="THEME">THÈME</small></h4>
+        <ol>
+          <li><span data-fr="Téléchargez la <b>dernière release</b> (ZIP)" data-en="Download the <b>latest release</b> (ZIP)">Téléchargez la <b>dernière release</b> (ZIP)</span></li>
+          <li><span data-fr="Décompressez le dossier et double-cliquez sur <b>steam-bigpicture-theme\Lancer-Theme-PS5.cmd</b>" data-en="Unzip the folder and double-click <b>steam-bigpicture-theme\Lancer-Theme-PS5.cmd</b>">Décompressez le dossier et double-cliquez sur <b>steam-bigpicture-theme\Lancer-Theme-PS5.cmd</b></span></li>
+          <li><span data-fr="Steam redémarre avec le port de débogage, Big Picture s'ouvre et le thème s'applique" data-en="Steam restarts with the debugging port, Big Picture opens and the theme applies">Steam redémarre avec le port de débogage, Big Picture s'ouvre et le thème s'applique</span></li>
+        </ol>
+        <div class="pgo"><a class="btn p" href="https://github.com/KROSOVO/ps5-game-launcher/releases/latest"><span data-fr="Télécharger la release →" data-en="Download the release →">Télécharger la release →</span></a></div>
+        <span class="mini"><a href="https://github.com/KROSOVO/ps5-game-launcher/blob/main/steam-bigpicture-theme/README.md" target="_blank" rel="noopener" data-fr="Guide complet du thème Steam ↗" data-en="Full Steam theme guide ↗">Guide complet du thème Steam ↗</a></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- langues ---------- */
+let lang="fr";
+try{lang=localStorage.getItem("ps5Lang")||"fr"}catch(e){}
+const $=s=>document.querySelector(s);
+function setLang(l){
+  lang=l;try{localStorage.setItem("ps5Lang",l)}catch(e){}
+  document.documentElement.lang=l;
+  document.querySelectorAll("[data-fr]").forEach(el=>{el.innerHTML=el.dataset[l]});
+  $("#langFr").classList.toggle("on",l==="fr");$("#langEn").classList.toggle("on",l==="en");
+}
+/* ---------- modales ---------- */
+function openModal(){$("#ovl").classList.add("on")}
+function closeModal(){$("#ovl").classList.remove("on")}
+function openPlatform(){$("#povl").classList.add("on")}
+function closePlatform(){$("#povl").classList.remove("on")}
+function copyDc(){
+  const done=()=>{const b=$("#copyBtn"),f=b.dataset[lang];b.textContent=lang==="fr"?"Copié !":"Copied!";setTimeout(()=>b.textContent=f,1600)};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText("KROSOVO").then(done).catch(done);
+  else done();
+}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeModal();closePlatform()}});
+/* ---------- apparition au défilement ---------- */
+if("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches){
+  const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.08});
+  document.querySelectorAll("section .wrap > *, header .screen").forEach(el=>{el.classList.add("reveal");io.observe(el)});
+}
+setLang(lang);
+</script>
+</body>
+</html>

@@ -1,0 +1,2296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PS5 Game Launcher — Réplique</title>
+<style>
+:root{
+  --pad: clamp(28px, 8.9vw, 112px);
+  --tile: 92px;
+  --txt: #f2f5fb;
+  --dim: rgba(200,212,232,.62);
+  --glass: rgba(9,13,25,.60);
+  --line: rgba(255,255,255,.08);
+  --font: "Segoe UI", "Inter", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --spd: 1;
+  --ease: cubic-bezier(.2,.7,.3,1);
+  --ease-out: cubic-bezier(.16,1,.3,1);
+  --ease-in: cubic-bezier(.5,0,.9,.4);
+  --ease-in-out: cubic-bezier(.65,0,.35,1);
+  --spring: linear(0, .0288, .0959, .181, .2717, .3609, .4444, .5204, .5883, .6479, .6999, .7448, .7833, .8164, .8445, .8685, .8888, .9061, .9207, .933, .9435, .9523, .9598, .9661, .9714, .9758, .9796, .9828, .9855, .9878, .9897, .9913, .9927, .9938, .9948, .9956, .9963, .9969, .9974, .9978, .9981, .9984, .9987, .9989, .9991, .9992, .9993, .9994, 1);
+}
+@property --ring-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+
+/* ---------- Keyframes (transcribed from the original launcher) ---------- */
+@keyframes viewFadeIn{ from{ opacity: 0; } to{ opacity: 1; } }
+@keyframes viewGrow{ from{ transform: scale(.97); } to{ transform: none; } }
+@keyframes heroDrift{ from{ transform: scale(1.09) translate3d(.6%, 0, 0); } to{ transform: scale(1) translate3d(0, 0, 0); } }
+@keyframes bumpLeft{ 0%, 100%{ translate: 0 0; } 40%{ translate: -.8rem 0; } }
+@keyframes bumpRight{ 0%, 100%{ translate: 0 0; } 40%{ translate: .8rem 0; } }
+@keyframes bumpUp{ 0%, 100%{ translate: 0 0; } 40%{ translate: 0 -.8rem; } }
+@keyframes bumpDown{ 0%, 100%{ translate: 0 0; } 40%{ translate: 0 .8rem; } }
+@keyframes fadeUp{ from{ opacity: 0; transform: translateY(1.6rem); } to{ opacity: 1; transform: none; } }
+@keyframes fadeIn{ from{ opacity: 0; } to{ opacity: 1; } }
+@keyframes tileIn{ from{ opacity: 0; translate: 14rem 0; } to{ opacity: 1; translate: 0 0; } }
+@keyframes tilePress{ 0%, 100%{ transform: scale(1); } 45%{ transform: scale(.93); } }
+@keyframes bootTopIn{ from{ opacity: 0; transform: translateY(-2rem); } to{ opacity: 1; transform: none; } }
+@keyframes bootHubIn{ from{ opacity: 0; transform: translateY(2rem); } to{ opacity: 1; transform: none; } }
+@keyframes titleSwap{ from{ opacity: 0; transform: translateX(-1.6rem); } to{ opacity: 1; transform: none; } }
+@keyframes logoIn{ from{ opacity: 0; transform: translateX(-3rem) scale(.97); } to{ opacity: 1; transform: none; } }
+@keyframes hubRise{ from{ opacity: 0; transform: translateY(2.8rem); } to{ opacity: 1; transform: none; } }
+@keyframes exSlideL{ from{ opacity: 0; transform: translateX(-2.4rem); } to{ opacity: 1; transform: none; } }
+@keyframes exSlideR{ from{ opacity: 0; transform: translateX(2.4rem); } to{ opacity: 1; transform: none; } }
+@keyframes spin{ to{ transform: rotate(360deg); } }
+@keyframes indet{ from{ left: -35%; } to{ left: 100%; } }
+@keyframes wsFade{ from{ opacity: 0; } to{ opacity: 1; } }
+@keyframes wsPop{ from{ opacity: 0; scale: .45; } to{ opacity: 1; scale: 1; } }
+@keyframes ringSpin{ to{ --ring-a: 360deg; } }
+@keyframes ringPulse{ 0%, 100%{ filter: drop-shadow(0 0 5px rgba(200,214,255,.35)); } 50%{ filter: drop-shadow(0 0 12px rgba(220,230,255,.65)); } }
+@keyframes pressRing{ from{ opacity: 1; transform: scale(1); filter: blur(0); } to{ opacity: 0; transform: scale(1.22); filter: blur(2px); } }
+@keyframes waveSweepR{ from{ transform: translateX(-110%) skewX(-14deg); } to{ transform: translateX(110%) skewX(-14deg); } }
+@keyframes waveSweepL{ from{ transform: translateX(110%) skewX(14deg); } to{ transform: translateX(-110%) skewX(14deg); } }
+@keyframes onlinePulse{ 0%, 100%{ box-shadow: 0 0 0 0 rgba(34,197,94,.55); } 60%{ box-shadow: 0 0 0 6px rgba(34,197,94,0); } }
+@keyframes tabPop{ 0%{ transform: scale(.93); } 100%{ transform: scale(1); } }
+@keyframes toastIn{ from{ opacity: 0; transform: translate(-50%, 18px) scale(.96); } to{ opacity: 1; transform: translate(-50%, 0) scale(1); } }
+@keyframes beamBreath{ from{ opacity: .86; } to{ opacity: 1; } }
+@keyframes shaftDrift{ from{ transform: rotate(-1.2deg); } to{ transform: rotate(1.2deg); } }
+@keyframes popNum{ 0%{ transform: scale(1); } 40%{ transform: scale(1.28); color: #fff; } 100%{ transform: scale(1); } }
+@keyframes launchSettle{ 0%{ transform: scale(1.12); animation-timing-function: cubic-bezier(.2,.7,.3,1); } 19%{ transform: scale(1); animation-timing-function: linear; } 100%{ transform: scale(1.012); } }
+@keyframes launchDim{ from{ opacity: 0; } to{ opacity: .52; } }
+@keyframes launchLogo{ from{ opacity: 0; transform: scale(.9); filter: blur(16px); } to{ opacity: 1; transform: none; filter: none; } }
+@keyframes wavePath{ from{ transform: translateY(-5px); } to{ transform: translateY(6px); } }
+@keyframes nebulaBr{ from{ opacity: .76; transform: scale(1); } to{ opacity: 1; transform: scale(1.05); } }
+@keyframes ringDraw{ from{ stroke-dasharray: 0 264; } to{ stroke-dasharray: 70 264; } }
+@keyframes barGrow{ from{ width: 0; } to{ width: 34%; } }
+@keyframes ghostFloat{ 0%, 100%{ transform: translateY(0) rotate(-8deg); } 50%{ transform: translateY(-12px) rotate(-4deg); } }
+@keyframes bootTitleIn{ from{ opacity: 0; } to{ opacity: 1; } }
+*{ box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body{ height: 100%; margin: 0; }
+body{
+  background: #05080f; color: var(--txt); font-family: var(--font);
+  overflow: hidden; user-select: none; -webkit-user-select: none;
+  cursor: default;
+}
+button{ font-family: inherit; color: inherit; }
+.ico{ display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.ico svg{ width: 1em; height: 1em; display: block; }
+
+/* ---------- Background layers ---------- */
+#bg-canvas{ position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; display: block; }
+#veil{
+  position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0;
+  transition: opacity .6s ease;
+  background:
+    radial-gradient(100% 90% at 4% 0%, rgba(164,168,180,.52) 0%, rgba(100,108,128,.32) 30%, rgba(46,54,74,.17) 56%, rgba(10,14,24,0) 80%),
+    linear-gradient(180deg, rgba(74,82,102,.22) 0%, rgba(24,30,46,.08) 45%, rgba(8,11,20,0) 75%);
+}
+#veil.show{ opacity: 1; }
+
+#blue-bg{ position: fixed; inset: 0; z-index: 2; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .55s ease, visibility .55s; overflow: hidden; }
+#blue-bg.show{ opacity: 1; visibility: visible; }
+#blue-bg .bb-base{
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(62% 58% at 63% 40%, rgba(64,118,255,.95) 0%, rgba(38,80,205,.92) 26%, rgba(20,44,130,.92) 50%, rgba(10,20,66,.96) 72%, #070c1f 100%),
+    #070c1f;
+}
+#blue-bg .bb-nebula{
+  position: absolute; inset: 0; transform-origin: 60% 55%;
+  animation: nebulaBr 11s ease-in-out infinite alternate;
+  background:
+    radial-gradient(50% 40% at 18% 92%, rgba(120,70,230,.42) 0%, rgba(80,50,180,.18) 45%, rgba(0,0,0,0) 75%),
+    radial-gradient(40% 35% at 88% 82%, rgba(70,90,230,.30) 0%, rgba(0,0,0,0) 70%),
+    radial-gradient(60% 50% at 50% 8%, rgba(4,8,22,.55) 0%, rgba(0,0,0,0) 70%);
+}
+#blue-bg svg.bb-waves{ position: absolute; left: -4%; right: -4%; width: 108%; bottom: 4%; height: 56%; opacity: .85; animation: waveDrift 14s ease-in-out infinite alternate; }
+#blue-bg svg.bb-waves path{ animation: wavePath 6s ease-in-out infinite alternate; }
+#blue-bg svg.bb-dots{ position: absolute; inset: 0; width: 100%; height: 100%; }
+@keyframes waveDrift{ from{ transform: translate3d(-14px, 4px, 0) scaleY(1); } to{ transform: translate3d(14px, -6px, 0) scaleY(1.04); } }
+
+#hero-bg{ position: fixed; inset: 0; z-index: 2; opacity: 0; pointer-events: none; transition: opacity .5s ease; --tint: 20, 30, 60; }
+#hero-bg.on{ opacity: 1; }
+/* Real key art, shown edge to edge like the original launcher (no blur) */
+#hero-bg .hero-layer{
+  position: absolute; inset: -1%; background-size: cover; background-position: center 30%; background-repeat: no-repeat;
+  opacity: 0; transition: opacity .75s var(--ease);
+  will-change: transform, opacity;
+}
+#hero-bg .hero-layer.show{ opacity: 1; animation: heroDrift 18s var(--ease-out) both; }
+#hero-bg .hero-scrim{
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(180deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,.05) 26%, rgba(0,0,0,0) 45%, rgba(var(--tint),.55) 78%, rgba(0,0,0,.92) 100%),
+    linear-gradient(90deg, rgba(0,0,0,.78) 0%, rgba(0,0,0,.55) 30%, rgba(0,0,0,.18) 55%, rgba(0,0,0,0) 72%);
+}
+
+/* ---------- Top bar ---------- */
+.topbar{
+  position: absolute; top: 0; left: 0; right: 0; height: 64px; z-index: 40;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px clamp(16px, 2.5vw, 30px) 0 clamp(22px, 5.1vw, 56px);
+}
+.tb-tabs{ display: flex; align-items: center; gap: 38px; }
+.tb-tab{
+  background: none; border: 1.5px solid transparent; padding: 3px 0; margin: 0;
+  font-size: 19px; font-weight: 600; letter-spacing: .1px; color: rgba(232,238,250,.44);
+  cursor: pointer; transition: color .25s, border-color .25s, padding .25s; border-radius: 8px; line-height: 1.2;
+}
+.tb-tab:hover{ color: rgba(240,244,252,.78); }
+.tb-tab.active{ color: #fff; }
+.tb-tab.boxed{ border-color: rgba(255,255,255,.85); padding: 3px 9px; }
+.tb-tab.pop{ animation: tabPop .3s var(--ease); }
+.tb-right{ display: flex; align-items: center; gap: clamp(12px, 1.55vw, 24px); }
+.tb-icon, .tb-plat{
+  background: none; border: 0; padding: 0; width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center;
+  color: #f1f5fb; cursor: pointer; opacity: .92; transition: opacity .2s, transform .2s; border-radius: 50%;
+}
+.tb-icon{ font-size: 21px; }
+.tb-icon:hover, .tb-plat:hover{ opacity: 1; transform: scale(1.1); }
+.tb-plat{ width: 24px; height: 24px; }
+.tb-plat svg, .tb-plat img{ width: 22px; height: 22px; display: block; border-radius: 50%; object-fit: cover; }
+.tb-plat img{ width: 24px; height: 24px; border-radius: 6px; }
+.tb-plat.off{ opacity: .55; }
+.tb-profile{ position: relative; width: 30px; height: 30px; border: 0; padding: 0; background: none; cursor: pointer; margin-left: 2px; }
+.avatar{
+  width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  background: linear-gradient(135deg, #3b82f6, #7c3aed); color: #fff; font-size: 13px; font-weight: 700;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.18);
+}
+.tb-online{ position: absolute; right: -1px; bottom: -1px; width: 10px; height: 10px; border-radius: 50%; background: #22c55e; border: 2px solid #0c1222; animation: onlinePulse 2.6s ease-out infinite; }
+.tb-profile:hover .avatar{ box-shadow: inset 0 0 0 1px rgba(255,255,255,.4), 0 0 0 3px rgba(255,255,255,.14); }
+.tb-clock{ font-size: clamp(18px, 2vw, 22px); font-weight: 500; letter-spacing: .4px; color: #f5f7fc; margin-left: clamp(4px, .8vw, 14px); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* ---------- Carousel ---------- */
+.carousel{ position: absolute; top: 64px; left: 0; right: 0; height: var(--tile); z-index: 14; transition: opacity .17s var(--ease), transform .17s var(--ease); }
+.carousel.switching, .tile-label.switching{ opacity: 0; transform: translateX(-30px); pointer-events: none; }
+.carousel.tab-in .tile-inner{ animation: tileIn .55s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 30ms); }
+.carousel.tab-in .tile .tile-inner.press{ animation: tileIn .55s var(--ease-out) both, tilePress .32s var(--ease) !important; animation-delay: calc(var(--i, 0) * 30ms), 0s !important; }
+.tile{
+  position: absolute; left: 0; top: 0; width: var(--tile); height: var(--tile);
+  border-radius: 17px; cursor: pointer; will-change: transform;
+  transition: transform .42s var(--ease-out), opacity .3s var(--ease), filter .25s ease;
+  outline: none;
+}
+.tile.bump-left{ animation: bumpLeft .26s var(--ease); }
+.tile.bump-right{ animation: bumpRight .26s var(--ease); }
+.tile.bump-up{ animation: bumpUp .26s var(--ease); }
+.tile.bump-down{ animation: bumpDown .26s var(--ease); }
+/* Focus light: a glossy ring that slowly orbits the focused tile */
+.tile::before{
+  content: ""; position: absolute; inset: -7px; border-radius: 24px; padding: 2.5px; pointer-events: none; z-index: 3;
+  background: conic-gradient(from var(--ring-a, 0deg), rgba(255,255,255,.10) 0deg, #fff 55deg, rgba(190,214,255,.95) 120deg, rgba(255,255,255,.16) 195deg, #fff 275deg, rgba(255,255,255,.10) 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude;
+  opacity: 0; transition: opacity .3s var(--ease); filter: drop-shadow(0 0 6px rgba(208,224,255,.5));
+}
+.tile.focused::before{ opacity: 1; animation: ringSpin 5.5s linear infinite, ringPulse 2.8s ease-in-out infinite; }
+.tile-inner{
+  width: 100%; height: 100%; border-radius: inherit; overflow: hidden; position: relative;
+  background: rgba(255,255,255,.07); box-shadow: 0 8px 22px rgba(0,0,0,.35);
+  transition: box-shadow .3s ease, filter .25s ease;
+}
+.tile-inner::after{ content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1px rgba(255,255,255,.10); }
+.tile-inner::before{ content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 4; opacity: 0; box-shadow: inset 0 0 0 2px rgba(255,255,255,.85), 0 0 26px rgba(190,214,255,.6); }
+.tile-inner.press::before{ animation: pressRing .42s var(--ease-out); }
+.tile.focused .tile-inner{ box-shadow: 0 0 0 1px rgba(255,255,255,.35), 0 14px 34px rgba(0,0,0,.55), 0 0 28px rgba(190,210,255,.20); }
+.tile:not(.focused):hover .tile-inner{ filter: brightness(1.18); }
+.tile-inner.press{ animation: tilePress .32s var(--ease) !important; }
+.tile-art{ width: 100%; height: 100%; position: relative; }
+.tile-art.cover img.ta-img{ width: 100%; height: 100%; object-fit: cover; display: block; border-radius: inherit; }
+.tile-art.glass, .tile-art.explore-art, .tile-art.library-art{
+  display: grid; place-items: center; font-size: 30px; color: #f3f6fc; border-radius: inherit;
+  background:
+    radial-gradient(120% 100% at 20% 0%, rgba(255,255,255,.20) 0%, rgba(255,255,255,.05) 38%, rgba(255,255,255,0) 62%),
+    rgba(38,44,62,.72);
+  backdrop-filter: blur(18px) saturate(130%); -webkit-backdrop-filter: blur(18px) saturate(130%);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.12);
+}
+.tile-art.store-art{
+  display: grid; place-items: center; font-size: 27px; color: #fff; border-radius: inherit;
+  background: linear-gradient(160deg, #4f9bff 0%, #2f7cf6 45%, #1d5fe0 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 0 0 1px rgba(255,255,255,.12);
+}
+.tile-art.media-art{
+  display: grid; place-items: center; font-size: 28px; color: #fff; border-radius: inherit;
+  background: linear-gradient(160deg, #3ec9c0 0%, #1ba3a8 48%, #0e7f93 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 0 0 1px rgba(255,255,255,.12);
+}
+.tile-art.composite .ta-bg{ position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tile-art.composite .ta-shade{ position: absolute; inset: 0; background: linear-gradient(180deg, rgba(4,7,20,.25), rgba(4,7,20,.72)); }
+.tile-art.composite .ta-logo{ position: absolute; left: 50%; top: 50%; width: 68%; height: 40%; transform: translate(-50%,-50%); object-fit: contain; }
+
+.tile-label{
+  position: absolute; left: calc(var(--pad) + var(--tile) + 12px); top: calc(64px + var(--tile) - 21px);
+  height: 24px; display: flex; align-items: center; gap: 8px; z-index: 15; pointer-events: none;
+  font-size: 17px; font-weight: 600; letter-spacing: .1px; color: #f3f6fc;
+  text-shadow: 0 1px 10px rgba(0,0,0,.5); white-space: nowrap;
+  transition: opacity .17s var(--ease), transform .17s var(--ease);
+}
+.tile-label.swap{ animation: titleSwap .45s var(--ease-out); }
+.tile-label .badge{
+  font-size: 9px; font-weight: 700; letter-spacing: .7px; text-transform: uppercase;
+  background: rgba(255,255,255,.24); color: #fff; padding: 2px 5px; border-radius: 4px; line-height: 1.25;
+}
+.tile-label .badge[hidden]{ display: none; }
+
+/* ---------- Explore dashboard ---------- */
+.explore{ position: absolute; inset: 0; z-index: 10; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .4s ease, visibility .4s; }
+.explore.show{ opacity: 1; visibility: visible; }
+.explore.enter .ex-welcome{ animation: exSlideL .55s var(--ease-out) both; }
+.explore.enter .ex-card{ animation: exSlideR .55s var(--ease-out) backwards; }
+.explore.enter .ex-card:nth-child(2){ animation-delay: .035s; }
+.explore.enter .ex-card:nth-child(3){ animation-delay: .07s; }
+.explore.enter .ex-card:nth-child(4){ animation-delay: .105s; }
+.explore.enter .ex-card:nth-child(5){ animation-delay: .14s; }
+.explore.enter .ex-card:nth-child(6){ animation-delay: .175s; }
+.explore.enter .ex-card:nth-child(7){ animation-delay: .21s; }
+.explore.enter .ex-card:nth-child(8){ animation-delay: .245s; }
+.explore.enter .ex-bar i{ animation: barGrow 1s var(--ease-out) .3s backwards; }
+.explore.enter .ex-ring .lvl{ animation: ringDraw 1.15s var(--ease-out) .2s both; }
+.ex-welcome{
+  position: absolute; left: var(--pad); top: 28.2vh; margin: 0;
+  font-size: 22px; font-weight: 400; letter-spacing: .2px; color: #f2f5fb;
+  text-shadow: 0 1px 12px rgba(0,0,0,.35);
+}
+.ex-scroll{
+  position: absolute; left: 0; right: 0; top: 31vh; padding: 2px var(--pad) 24px;
+  overflow-x: auto; overflow-y: hidden; pointer-events: auto; scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.ex-scroll::-webkit-scrollbar{ display: none; }
+.ex-grid{
+  display: grid; grid-template-columns: repeat(4, 280px); grid-template-rows: repeat(3, 92px);
+  gap: 7px 12px; width: max-content;
+}
+.ex-card{
+  position: relative; appearance: none; border: 1px solid var(--line); margin: 0;
+  background: var(--glass); backdrop-filter: blur(22px) saturate(130%); -webkit-backdrop-filter: blur(22px) saturate(130%);
+  border-radius: 14px; color: #eef2f9; padding: 12px 16px; text-align: left; font-size: 13px;
+  display: flex; flex-direction: column; overflow: hidden; cursor: pointer; pointer-events: auto;
+  box-shadow: 0 8px 24px rgba(0,0,0,.22); transition: background .2s, border-color .2s, transform .2s;
+}
+.ex-card:hover{ background: rgba(24,31,50,.72); border-color: rgba(255,255,255,.17); }
+.ex-card:active{ transform: scale(.985); }
+.ex-card:focus-visible{ outline: 2px solid rgba(255,255,255,.65); outline-offset: 2px; }
+.ex-head{ display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; color: #f2f5fb; white-space: nowrap; }
+.ex-head .ico{ font-size: 15px; }
+.ex-head.big{ font-size: 15px; gap: 8px; }
+.ex-head.big .ico{ font-size: 18px; }
+.ex-dim{ font-size: 12.5px; color: var(--dim); line-height: 1.4; }
+
+.ex-activity{ justify-content: space-between; padding: 11px 16px 12px; }
+.ex-stats{ display: flex; align-items: center; gap: 15px; font-size: 13.5px; font-weight: 600; }
+.ex-stat{ display: inline-flex; align-items: center; gap: 5px; }
+.ex-stat .ico{ font-size: 15px; color: #ffd27a; }
+.ex-stat b{ font-weight: 600; }
+.ex-most{ display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 500; color: #e3e9f5; }
+.ex-most .ico{ font-size: 15px; color: #ffd27a; }
+.ex-most-line{ display: flex; justify-content: space-between; font-size: 11.5px; color: rgba(200,212,232,.62); }
+.ex-bar{ height: 3px; border-radius: 3px; background: rgba(255,255,255,.13); overflow: hidden; }
+.ex-bar i{ display: block; height: 100%; width: 34%; border-radius: 3px; background: linear-gradient(90deg, #ffffff, #c7d2fe); opacity: .9; }
+
+.ex-pad{ flex-direction: row; align-items: center; gap: 14px; padding: 10px 14px; }
+.ex-ring{ position: relative; width: 62px; height: 62px; flex: none; display: grid; place-items: center; }
+.ex-ring > svg{ position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.ex-ring .trk{ fill: none; stroke: rgba(255,255,255,.14); stroke-width: 2.6; }
+.ex-ring .lvl{ fill: none; stroke: #cbd5ff; stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 70 264; }
+.ex-ring-in{ display: flex; flex-direction: column; align-items: center; gap: 3px; line-height: 1; color: #e9eefb; }
+.ex-ring-in small{ font-size: 8.5px; font-weight: 600; color: rgba(220,228,245,.78); }
+.ex-ring-in .ico{ font-size: 22px; }
+.ex-pad-text{ display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.ex-pad-name{ font-size: 13.5px; font-weight: 600; }
+
+.ex-storage{ flex-direction: row; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 14px 10px 16px; }
+.ex-st-text{ display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.ex-st-text .ex-head{ margin-bottom: 1px; }
+.ex-key{ display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: rgba(206,216,234,.8); white-space: nowrap; }
+.ex-dot{ width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex: none; }
+.ex-dot.games{ background: #3b82f6; } .ex-dot.media{ background: #8b5cf6; } .ex-dot.other{ background: #f59e0b; }
+.ex-donut{ position: relative; width: 54px; height: 54px; flex: none; display: grid; place-items: center; }
+.ex-donut > svg{ position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.ex-donut .trk{ fill: none; stroke: rgba(255,255,255,.15); stroke-width: 7; }
+.ex-free{ position: relative; display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
+.ex-free b{ font-size: 10.5px; font-weight: 700; }
+.ex-free small{ font-size: 8px; color: rgba(205,215,235,.72); }
+
+.ex-captures{ align-items: center; justify-content: center; padding: 0; }
+.ex-cap-empty{ display: flex; flex-direction: column; align-items: center; gap: 7px; font-size: 12px; color: rgba(190,202,224,.56); }
+.ex-cap-empty .ico{ font-size: 34px; }
+.ex-cap-shade{ position: absolute; left: 0; right: 0; bottom: 0; height: 70px; background: linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.38)); pointer-events: none; }
+.ex-cap-label{ position: absolute; left: 16px; bottom: 12px; display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; color: #f2f5fb; }
+.ex-cap-label .ico{ font-size: 16px; }
+
+.ex-friends{ padding: 14px 16px; }
+.ex-friends-setup{ margin-top: 12px; max-width: 215px; font-size: 12.5px; line-height: 1.45; }
+.ex-link{ margin-top: auto; display: inline-flex; align-items: center; gap: 3px; font-size: 12.5px; font-weight: 600; color: #f4f7fd; }
+.ex-link .ico{ font-size: 12px; }
+
+.ex-recent{ grid-area: 3/3; flex-direction: row; align-items: center; gap: 8px; padding: 10px 16px; white-space: nowrap; }
+.ex-recent .ex-dim{ font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+.ex-news{
+  justify-content: flex-end; gap: 3px; padding: 16px;
+  background: linear-gradient(155deg, #3d8cff 0%, #2165f4 45%, #2a4ee0 100%);
+  border-color: rgba(255,255,255,.16);
+  box-shadow: 0 12px 32px rgba(28,76,220,.38), inset 0 1px 0 rgba(255,255,255,.28);
+}
+.ex-news::before{ content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255,255,255,.20) 0%, rgba(255,255,255,0) 38%); pointer-events: none; }
+.ex-news::after{ content: ""; position: absolute; top: -30%; bottom: -30%; left: 0; width: 55%; pointer-events: none; background: linear-gradient(105deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.30) 50%, rgba(255,255,255,0) 100%); animation: waveSweepR 5.2s ease-in-out 1.6s infinite; }
+.ex-news:hover::after{ animation-duration: 1.5s; }
+.ex-news:hover{ background: linear-gradient(155deg, #4a94ff 0%, #2a6ff7 45%, #3056e6 100%); border-color: rgba(255,255,255,.24); }
+.ex-title{ font-size: 16px; font-weight: 700; color: #fff; }
+.ex-news-sub{ font-size: 12.5px; color: rgba(255,255,255,.84); }
+.ex-news-more{ margin-top: 5px; display: inline-flex; align-items: center; gap: 3px; font-size: 12.5px; font-weight: 600; color: #fff; }
+.ex-news-more .ico{ font-size: 12px; }
+
+.ex-downloads{ justify-content: center; gap: 6px; padding: 12px 16px; }
+.ex-downloads .ex-dim{ font-size: 12px; }
+.ex-downloads::after{ content: ""; position: absolute; top: -30%; bottom: -30%; left: 0; width: 55%; pointer-events: none; background: linear-gradient(255deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.10) 50%, rgba(255,255,255,0) 100%); animation: waveSweepL 7.5s ease-in-out 2.4s infinite; }
+
+/* ---------- Game hub ---------- */
+.game-hub{ position: absolute; inset: 0; z-index: 10; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility .35s; }
+.game-hub.show{ opacity: 1; visibility: visible; }
+.gh-main{ position: absolute; left: var(--pad); right: var(--pad); top: 38.4vh; pointer-events: auto; }
+.gh-title{
+  margin: 0; font-size: clamp(26px, 2.9vw, 34px); font-weight: 500; letter-spacing: .2px; color: #fff;
+  text-shadow: 0 2px 18px rgba(0,0,0,.5); line-height: 1.2;
+}
+.game-hub.enter .gh-title{ animation: logoIn .7s var(--ease-out) both; }
+.gh-actions{ display: flex; align-items: center; gap: 12px; margin-top: 46px; }
+.game-hub.enter .gh-actions{ animation: hubRise .32s cubic-bezier(.3333,.6667,.6667,1) .22s both; }
+.pill-btn{
+  height: 40px; min-width: 183px; padding: 0 28px; border-radius: 22px; cursor: pointer;
+  border: 1px solid rgba(255,255,255,.20); background: rgba(158,168,192,.26);
+  backdrop-filter: blur(18px) saturate(130%); -webkit-backdrop-filter: blur(18px) saturate(130%);
+  color: #fff; font-size: 13.5px; font-weight: 600; letter-spacing: .3px; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background .2s, border-color .2s, transform .15s;
+}
+.pill-btn:hover{ background: rgba(190,198,220,.36); border-color: rgba(255,255,255,.4); }
+.pill-btn:active{ transform: scale(.97); }
+.round-btn{
+  width: 40px; height: 40px; border-radius: 50%; cursor: pointer; padding: 0;
+  border: 1px solid rgba(255,255,255,.18); background: rgba(158,168,192,.24);
+  backdrop-filter: blur(18px); display: grid; place-items: center; font-size: 20px; color: #fff;
+  transition: background .2s, border-color .2s, transform .15s;
+}
+.round-btn .ico{ font-size: 22px; }
+.round-btn:hover{ background: rgba(190,198,220,.36); border-color: rgba(255,255,255,.4); }
+.round-btn:active{ transform: scale(.95); }
+
+.gh-cards{
+  position: absolute; left: var(--pad); right: 26px; top: 56.5vh;
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch; pointer-events: auto;
+}
+.game-hub.enter .gh-cards{ animation: hubRise .4s cubic-bezier(.3333,.6667,.6667,1) .28s both; }
+.game-hub.enter .gh-card{ animation: fadeUp .55s var(--ease-out) backwards; }
+.game-hub.enter .gh-card:nth-child(2){ animation-delay: .07s; }
+.game-hub.enter .gh-card:nth-child(3){ animation-delay: .14s; }
+.stats3 b.pop{ animation: popNum .6s var(--ease); }
+.gh-card{
+  background: rgba(9,13,26,.58); border: 1px solid rgba(255,255,255,.10); border-radius: 14px;
+  padding: 14px 18px; backdrop-filter: blur(22px) saturate(130%); -webkit-backdrop-filter: blur(22px) saturate(130%);
+  color: #eef2f9; display: flex; flex-direction: column; min-height: 112px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.25); transition: background .2s, border-color .2s;
+}
+.gh-card:hover{ background: rgba(18,24,42,.68); border-color: rgba(255,255,255,.16); }
+.gh-card .ex-head{ margin-bottom: 10px; }
+.card-activity{ width: 296px; flex: none; }
+.card-about{ flex: 1 1 320px; max-width: 440px; min-width: 260px; }
+.card-details{ width: 300px; flex: none; }
+.stats3{ display: flex; gap: 28px; margin: 0 0 12px; }
+.stats3 b{ display: block; font-size: 18px; font-weight: 600; line-height: 1.25; }
+.stats3 span{ font-size: 11.5px; color: var(--dim); }
+.card-foot{ margin-top: auto; font-size: 11.5px; color: var(--dim); }
+.about-text{ margin: 0; font-size: 12.5px; line-height: 1.55; color: rgba(224,232,246,.84); }
+.det-row{ display: flex; justify-content: space-between; gap: 14px; font-size: 12.5px; padding: 2.5px 0; }
+.det-row span:first-child{ color: var(--dim); }
+.det-row span:last-child{ color: #eef2f9; font-weight: 500; text-align: right; }
+.det-foot{ margin-top: auto; padding-top: 8px; font-size: 11.5px; color: var(--dim); }
+
+/* ---------- Simple hub (store / media) ---------- */
+.simple-hub{ position: absolute; inset: 0; z-index: 10; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility .35s; overflow: hidden; }
+.simple-hub.show{ opacity: 1; visibility: visible; }
+.simple-hub-in{ position: absolute; left: var(--pad); top: 38.4vh; pointer-events: auto; }
+.simple-hub h1{
+  margin: 0 0 46px; font-size: clamp(28px, 3.2vw, 36px); font-weight: 400; letter-spacing: .2px; color: #fff;
+  text-shadow: 0 2px 18px rgba(0,0,0,.4); line-height: 1.15;
+}
+.simple-hub.enter h1{ animation: fadeUp .55s var(--ease-out) both; }
+.simple-hub.enter .pill-btn{ animation: fadeUp .55s var(--ease-out) .08s both; }
+.sh-ghost{ position: absolute; right: 7%; top: 24%; font-size: clamp(170px, 24vw, 340px); line-height: 1; color: rgba(255,255,255,.055); pointer-events: none; transform: rotate(-8deg); filter: drop-shadow(0 0 60px rgba(160,190,255,.25)); animation: ghostFloat 7s ease-in-out infinite; }
+.sh-ghost .ico svg{ width: 1em; height: 1em; }
+.sh-ghost .sh-spin{ position: absolute; inset: -14%; border-radius: 50%; border: 2px dashed rgba(255,255,255,.07); animation: spin 26s linear infinite; }
+.sh-ghost .sh-spin.s2{ inset: 4%; border-style: solid; border-color: rgba(160,190,255,.08); animation-duration: 18s; animation-direction: reverse; }
+
+/* ---------- Library ---------- */
+.library{
+  position: absolute; inset: 0; z-index: 11; opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity .32s ease, visibility .32s;
+  padding: 212px var(--pad) 48px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.2) transparent;
+  background: linear-gradient(180deg, rgba(5,8,16,.42) 0%, rgba(5,8,16,.82) 14%, rgba(5,8,16,.94) 100%);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+.library.show{ opacity: 1; visibility: visible; pointer-events: auto; }
+.library.anim-in{ animation: viewFadeIn .23s cubic-bezier(.5,1,.89,1) .11s both, viewGrow .32s cubic-bezier(0,0,.2,1) .11s both; }
+.library.enter .lib-head{ animation: fadeIn .5s var(--ease) both; }
+.library.enter .lib-sort{ animation: fadeIn .5s var(--ease) .06s both; }
+.library.enter .lib-item{ animation: fadeUp .55s var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 22ms); }
+.lib-head{ display: flex; align-items: center; justify-content: space-between; margin-bottom: 13px; font-size: 13px; color: rgba(238,243,252,.92); }
+.lib-head .lib-sort{ color: rgba(222,230,246,.82); }
+.lib-grid{ display: grid; grid-template-columns: repeat(auto-fill, 160px); gap: 13px; }
+.lib-item{
+  position: relative; width: 160px; height: 160px; padding: 0; border: 0; border-radius: 8px; overflow: hidden;
+  background: rgba(255,255,255,.06); cursor: pointer; transition: transform .2s ease, box-shadow .2s ease;
+  box-shadow: 0 4px 14px rgba(0,0,0,.3); display: grid; place-items: center;
+}
+.lib-item img{ width: 100%; height: 100%; object-fit: cover; display: block; }
+.lib-item:hover, .lib-item:focus-visible{ transform: scale(1.045); box-shadow: 0 0 0 2px rgba(255,255,255,.65), 0 12px 26px rgba(0,0,0,.45); outline: none; z-index: 2; }
+.lib-item .lib-fallback{ font-size: 34px; font-weight: 700; color: rgba(255,255,255,.5); }
+
+/* ---------- Boot stage & Welcome screen ---------- */
+#views{ position: absolute; inset: 0; z-index: 5; transition: opacity .25s var(--ease); }
+body.booting #views, body.booting #bg-canvas, body.booting #veil, body.booting #blue-bg, body.booting #hero-bg{ visibility: hidden; }
+body.launching #views{ opacity: 0; pointer-events: none; }
+#boot-stage{ position: fixed; inset: 0; z-index: 90; overflow: hidden; background: #121319; transition: opacity .5s var(--ease), visibility .5s; }
+body.intro #boot-stage{ z-index: 3; }
+#boot-stage.leave{ opacity: 0; pointer-events: none; }
+.bs-base, .bs-beam, .bs-shafts, .bs-source, .bs-floor, .bs-particles, .bs-black{ position: absolute; pointer-events: none; }
+.bs-base{ inset: 0; background: radial-gradient(ellipse 58% 66% at 15% 0%, rgba(128,112,108,.58), rgba(76,68,72,.26) 46%, transparent 80%), radial-gradient(ellipse 70% 40% at 92% 30%, rgba(22,24,38,.9), transparent 70%), linear-gradient(180deg, #1b1a20 0%, #15161d 50%, #191a22 80%, #22242d 100%); }
+.bs-beam{ left: -16%; top: -10%; width: 66%; height: 125%; transform-origin: 50% 0; transform: rotate(-17deg); background: radial-gradient(ellipse 40% 76% at 50% 0%, rgba(255,236,222,.42), rgba(255,228,212,.15) 38%, rgba(255,228,212,.05) 66%, transparent 86%); filter: blur(14px); animation: beamBreath 7s ease-in-out infinite alternate; }
+.bs-shafts{ inset: 0; background: repeating-conic-gradient(from 168deg at 50% -4%, rgba(255,240,230,0) 0deg 1.6deg, rgba(255,240,230,.07) 2.6deg, rgba(255,240,230,0) 3.8deg 5.1deg); -webkit-mask: radial-gradient(ellipse 36% 58% at 50% 0%, #000 0%, rgba(0,0,0,.5) 45%, transparent 80%); mask: radial-gradient(ellipse 36% 58% at 50% 0%, #000 0%, rgba(0,0,0,.5) 45%, transparent 80%); animation: shaftDrift 14s ease-in-out infinite alternate; }
+.bs-source{ left: 3%; top: -16%; width: 28%; height: 30%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,242,234,.62), rgba(255,236,226,.2) 55%, transparent); filter: blur(16px); }
+.bs-floor{ left: -10%; right: -10%; bottom: -6%; height: 34%; background: radial-gradient(ellipse 46% 34% at 36% 72%, rgba(160,166,186,.2), transparent 75%), radial-gradient(ellipse 70% 30% at 60% 88%, rgba(120,126,148,.14), transparent 75%); filter: blur(12px); }
+.bs-particles{ inset: 0; width: 100%; height: 100%; }
+.bs-black{ inset: 0; background: #000; transition: opacity 1.3s var(--ease); }
+#boot-stage.lit .bs-black{ opacity: 0; }
+
+.welcome{ position: fixed; inset: 0; z-index: 95; overflow: hidden; color: #fff; --ws-av: clamp(112px, 15vw, 172px); --ws-top: clamp(146px, 23.5vh, 236px); }
+.welcome.hide{ display: none; }
+.ws-clock{ position: absolute; top: clamp(16px, 2.9vh, 30px); right: clamp(22px, 4.2vw, 50px); font-size: clamp(15px, 1.75vw, 22px); font-weight: 300; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+.ws-title, .ws-sub{ position: absolute; left: 0; right: 0; text-align: center; font-weight: 300; }
+.ws-title{ top: clamp(58px, 8.6vh, 86px); font-size: clamp(23px, 3vw, 34px); letter-spacing: .005em; line-height: 1.15; }
+.ws-sub{ top: clamp(96px, 13.9vh, 138px); font-size: clamp(13px, 1.55vw, 18px); color: rgba(222,228,242,.72); }
+.ws-row{ position: absolute; inset: 0; pointer-events: none; }
+.ws-item{ position: absolute; left: 50%; top: 0; width: 220px; margin-left: -110px; transform: translateX(var(--x, 0px)); transition: transform .5s var(--ease-out), opacity .2s var(--ease); }
+.ws-av{ position: absolute; top: var(--ws-top); left: 50%; width: var(--ws-av); height: var(--ws-av); margin-left: calc(var(--ws-av) / -2); border-radius: 50%; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; transform: scale(.724); transition: transform .45s var(--ease-out), scale .3s var(--ease); }
+.ws-item.sel .ws-av{ transform: none; }
+.ws-avatar{ width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, #3b82f6, #7c3aed); color: #fff; font-size: calc(var(--ws-av) * .44); font-weight: 600; box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
+.ws-plus{ width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.10); font-size: calc(var(--ws-av) * .3); font-weight: 300; color: #fff; }
+.ws-pad{ position: absolute; top: calc(var(--ws-top) - 44px); left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 25px; line-height: 1; opacity: 0; transition: opacity .25s var(--ease); pointer-events: none; }
+.ws-pad span:first-child{ font-size: 11px; font-weight: 700; }
+.ws-pad .ico{ font-size: 26px; }
+.ws-name{ position: absolute; top: calc(var(--ws-top) + var(--ws-av) + 9px); left: -30px; right: -30px; text-align: center; font-size: 17px; font-weight: 400; white-space: nowrap; transition: color .3s var(--ease), opacity .2s var(--ease); pointer-events: none; }
+.ws-add:not(.sel) .ws-name{ color: rgba(206,216,236,.58); }
+.ws-opt{ position: absolute; top: calc(var(--ws-top) + var(--ws-av) + 39px); left: 0; right: 0; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12.5px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .25s var(--ease); }
+.ws-item.sel .ws-pad, .ws-item.sel .ws-opt{ opacity: 1; }
+.ws-item.sel .ws-opt{ pointer-events: auto; cursor: pointer; }
+.ws-opt kbd, .ws-select kbd{ font-family: inherit; font-size: 10.5px; font-weight: 700; line-height: 1; padding: 3px 5px; border-radius: 4px; background: rgba(255,255,255,.92); color: #12141c; box-shadow: 0 1px 0 rgba(0,0,0,.4); }
+.ws-power{ position: absolute; left: 50%; bottom: clamp(12px, 1.8vh, 22px); width: 42px; height: 42px; margin-left: -21px; border-radius: 50%; border: 0; display: grid; place-items: center; font-size: 19px; color: #fff; background: rgba(255,255,255,.08); cursor: pointer; transition: background .25s; }
+.ws-power.focused{ background: rgba(255,255,255,.18); }
+.ws-power.bump-left{ animation: bumpLeft .26s var(--ease); }
+.ws-select{ position: absolute; right: clamp(18px, 2.8vw, 34px); bottom: clamp(14px, 2.2vh, 26px); display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; }
+.welcome .ws-title, .welcome .ws-sub, .welcome .ws-clock, .welcome .ws-name, .welcome .ws-power, .welcome .ws-select, .welcome .ws-av{ opacity: 0; }
+.welcome.in .ws-title, .welcome.in .ws-sub, .welcome.in .ws-clock, .welcome.in .ws-name, .welcome.in .ws-power, .welcome.in .ws-select, .welcome.in .ws-av{ opacity: 1; }
+.welcome.in .ws-title{ animation: wsFade .7s var(--ease) .35s backwards; }
+.welcome.in .ws-av{ animation: wsPop .62s var(--ease-out) calc(.55s + var(--i, 0) * .07s) backwards; }
+.welcome.in .ws-sub, .welcome.in .ws-clock, .welcome.in .ws-name, .welcome.in .ws-power, .welcome.in .ws-select{ animation: wsFade .5s var(--ease) .85s backwards; }
+.welcome:not(.ready) .ws-opt, .welcome:not(.ready) .ws-pad, .welcome:not(.ready) .ws-av::before{ opacity: 0 !important; }
+.welcome.chosen .ws-item:not(.sel), .welcome.chosen .ws-name, .welcome.chosen .ws-opt, .welcome.chosen .ws-pad{ opacity: 0 !important; transition: opacity .15s var(--ease); }
+.ws-item.bump-left{ animation: bumpLeft .26s var(--ease); }
+.ws-item.bump-right{ animation: bumpRight .26s var(--ease); }
+.ws-item.bump-up{ animation: bumpUp .26s var(--ease); }
+.welcome.out .ws-title, .welcome.out .ws-sub, .welcome.out .ws-clock, .welcome.out .ws-power, .welcome.out .ws-select, .welcome.out .ws-item.sel{ opacity: 0; transition: opacity .3s var(--ease); }
+.welcome.out .ws-item.sel .ws-av{ scale: .9; }
+.ws-power.bump-up{ animation: bumpUp .26s var(--ease); }
+.ws-power.bump-right{ animation: bumpRight .26s var(--ease); }
+.ws-opt{ cursor: pointer; }
+.ws-opt:hover{ color: #fff; }
+
+/* Focus light shared by the welcome avatars and power button (both already positioned) */
+.ws-av::before, .ws-power::before{
+  content: ""; position: absolute; inset: -7px; border-radius: 50%; padding: 2.5px; pointer-events: none; z-index: 3;
+  background: conic-gradient(from var(--ring-a, 0deg), rgba(255,255,255,.10) 0deg, #fff 55deg, rgba(190,214,255,.95) 120deg, rgba(255,255,255,.16) 195deg, #fff 275deg, rgba(255,255,255,.10) 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude;
+  opacity: 0; transition: opacity .3s var(--ease); filter: drop-shadow(0 0 7px rgba(208,224,255,.55));
+}
+.ws-av.focused::before, .ws-power.focused::before{ opacity: 1; animation: ringSpin 5.5s linear infinite, ringPulse 2.8s ease-in-out infinite; }
+
+/* Home build-in after the welcome screen (top bar drops, tiles settle, hub rises) */
+#views.boot-play .topbar, #views.boot-play .tile-label, #views.boot-play .explore, #views.boot-play .game-hub, #views.boot-play .simple-hub, #views.boot-play .library{ opacity: 0 !important; transition: none !important; }
+#views.boot-ring:not(.boot-top) .topbar,
+#views.boot-ring:not(.boot-title) .tile-label,
+#views.boot-ring:not(.boot-hub) .explore,
+#views.boot-ring:not(.boot-hub) .game-hub,
+#views.boot-ring:not(.boot-hub) .simple-hub,
+#views.boot-ring:not(.boot-hub) .library{ opacity: 0; }
+#views.boot-play .tile::before{ display: none; }
+#views.boot-top .topbar{ animation: bootTopIn .8s var(--spring) both; }
+#views.boot-title .tile-label{ animation: bootTitleIn .55s var(--ease) both; }
+#views.boot-hub .explore, #views.boot-hub .game-hub, #views.boot-hub .simple-hub{ animation: bootHubIn .8s var(--spring) both; }
+
+/* ---------- Launch overlay ---------- */
+.launch-overlay{
+  position: fixed; inset: 0; z-index: 60; overflow: hidden; background: #000;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; visibility: hidden; transition: opacity .5s var(--ease), visibility .5s; cursor: pointer;
+}
+.launch-overlay.show{ opacity: 1; visibility: visible; }
+.launch-art{ position: absolute; inset: -2.5%; overflow: hidden; }
+.launch-bg{ position: absolute; inset: 0; background-size: cover; background-position: center 32%; background-repeat: no-repeat; transform-origin: 50% 44%; filter: blur(26px) saturate(1.35) brightness(.96); }
+.launch-overlay.show .launch-bg{ animation: launchSettle 3.2s both; }
+.launch-dim{ position: absolute; inset: 0; background: #000; opacity: 0; }
+.launch-overlay.show .launch-dim{ animation: launchDim 2.6s var(--ease) .7s both; }
+.launch-shade{ position: absolute; inset: 0; background: radial-gradient(80% 80% at 50% 50%, rgba(0,0,0,.06), rgba(0,0,0,.82)); opacity: 0; }
+.launch-overlay.show .launch-shade{ animation: fadeIn 1.4s var(--ease) .6s both; }
+.lo-inner{ position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 24px; }
+.lo-logo{ width: clamp(96px, 12.6vw, 150px); height: clamp(96px, 12.6vw, 150px); border-radius: 22%; object-fit: cover; box-shadow: 0 18px 50px rgba(0,0,0,.6); opacity: 0; }
+.launch-overlay.show .lo-logo{ animation: launchLogo 1.2s var(--ease-out) .55s both; }
+.lo-title{ margin-top: 22px; font-size: clamp(30px, 4.4vw, 52px); font-weight: 600; letter-spacing: .5px; text-shadow: 0 4px 30px rgba(0,0,0,.7); opacity: 0; }
+.launch-overlay.show .lo-title{ animation: launchLogo 1.2s var(--ease-out) .55s both; }
+.lo-status{ margin-top: 20px; display: inline-flex; align-items: center; gap: 10px; font-size: 14px; color: rgba(235,241,252,.85); letter-spacing: .4px; opacity: 0; }
+.launch-overlay.show .lo-status{ animation: fadeIn .6s var(--ease) 1s both; }
+.lo-progress{ width: 168px; height: 3px; margin-top: 16px; border-radius: 3px; background: rgba(255,255,255,.16); overflow: hidden; position: relative; opacity: 0; }
+.launch-overlay.show .lo-progress{ animation: fadeIn .6s var(--ease) 1.1s both; }
+.lo-progress i{ position: absolute; top: 0; bottom: 0; left: 0; width: 38%; border-radius: 3px; background: linear-gradient(90deg, rgba(255,255,255,0), #fff, rgba(255,255,255,0)); animation: indet 1.25s var(--ease-in-out) infinite; }
+.spinner{ width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(255,255,255,.25); border-top-color: #fff; animation: spin .8s linear infinite; }
+
+/* ---------- Toast ---------- */
+.toast{
+  position: fixed; left: 50%; bottom: 34px; z-index: 120; transform: translate(-50%, 16px);
+  padding: 11px 20px; border-radius: 22px; font-size: 13px; font-weight: 500; letter-spacing: .2px;
+  background: rgba(14,19,34,.82); border: 1px solid rgba(255,255,255,.14); color: #f2f5fb;
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 12px 30px rgba(0,0,0,.4);
+  opacity: 0; visibility: hidden; transition: opacity .3s ease, transform .3s ease, visibility .3s; white-space: nowrap;
+}
+.toast.show{ opacity: 1; visibility: visible; transform: translate(-50%, 0); animation: toastIn .36s var(--ease-out) both; }
+
+/* ---------- Controller status hint ---------- */
+.pad-hint{
+  position: fixed; left: clamp(14px, 2.4vw, 30px); bottom: 20px; z-index: 130;
+  display: flex; align-items: center; gap: 10px; max-width: min(440px, calc(100vw - 28px));
+  padding: 9px 15px 9px 11px; border-radius: 16px; pointer-events: none;
+  background: rgba(12,17,32,.76); border: 1px solid rgba(255,255,255,.13); color: #f1f5fb;
+  backdrop-filter: blur(18px) saturate(130%); -webkit-backdrop-filter: blur(18px) saturate(130%);
+  box-shadow: 0 10px 28px rgba(0,0,0,.35);
+  opacity: 0; visibility: hidden; transform: translateY(8px);
+  transition: opacity .3s ease, transform .3s var(--ease-out), visibility .3s;
+}
+.pad-hint.show{ opacity: 1; visibility: visible; transform: none; }
+.pad-hint .ph-ico{
+  position: relative; flex: none; width: 32px; height: 32px; border-radius: 50%;
+  display: grid; place-items: center; background: rgba(255,255,255,.09); color: #fff; font-size: 19px;
+}
+.pad-hint .ph-ico::after{
+  content: ""; position: absolute; right: -1px; top: -1px; width: 10px; height: 10px; border-radius: 50%;
+  background: #f59e0b; border: 2px solid #0c1120;
+}
+.pad-hint[data-kind="on"] .ph-ico::after{ background: #22c55e; animation: onlinePulse 2.6s ease-out infinite; }
+.pad-hint .ph-text{ display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pad-hint b{ font-size: 12.5px; font-weight: 600; letter-spacing: .2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pad-hint small{ font-size: 11.5px; line-height: 1.35; color: rgba(205,216,234,.74); }
+.pad-hint[data-kind="keys"] .ph-ico::after{ background: #38bdf8; }
+body.intro .pad-hint, body.launching .pad-hint,
+.welcome:not(.ready) ~ .pad-hint,
+body.booting .welcome.chosen ~ .pad-hint, body.booting .welcome.out ~ .pad-hint{ opacity: 0 !important; visibility: hidden !important; }
+
+/* Focus light for controller / keyboard navigation outside the carousel */
+.pad-focus{ box-shadow: 0 0 0 2px rgba(255,255,255,.94), 0 0 18px rgba(185,210,255,.55) !important; }
+.tb-tab.pad-focus{ color: #fff; }
+.tb-tab.boxed.pad-focus{ border-color: #fff; }
+.tb-profile.pad-focus{ border-radius: 50%; }
+.ex-card.pad-focus{
+  border-color: rgba(255,255,255,.52);
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.94), 0 0 24px rgba(170,200,255,.35), 0 8px 24px rgba(0,0,0,.25) !important;
+}
+.pill-btn.pad-focus, .round-btn.pad-focus{
+  background: rgba(190,198,220,.38); border-color: rgba(255,255,255,.55);
+  box-shadow: 0 0 0 2px rgba(255,255,255,.94), 0 0 22px rgba(185,210,255,.55) !important;
+}
+.ex-pad.connected .ex-ring .lvl{ stroke: #86efac; }
+.lib-item.pad-focus{
+  transform: scale(1.045); z-index: 2;
+  box-shadow: 0 0 0 2px rgba(255,255,255,.94), 0 0 22px rgba(185,210,255,.5), 0 12px 26px rgba(0,0,0,.45) !important;
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 760px){
+  :root{ --tile: 68px; }
+  .topbar{ height: 56px; padding-top: 8px; }
+  .carousel{ top: 56px; }
+  .tile-label{ top: calc(56px + var(--tile) - 17px); font-size: 15px; }
+  .tb-tabs{ gap: 20px; }
+  .tb-tab{ font-size: 16px; }
+  .tb-right{ gap: 10px; }
+  .tb-plat, .tb-plat img, .tb-plat svg{ width: 19px; height: 19px; }
+  .tb-icon{ font-size: 18px; width: 22px; height: 22px; }
+  .avatar, .tb-profile{ width: 26px; height: 26px; font-size: 12px; }
+  .tb-clock{ font-size: 15px; margin-left: 2px; }
+  .ex-welcome{ top: 24vh; font-size: 19px; }
+  .ex-scroll{ top: 27vh; }
+  .ex-grid{ grid-template-columns: repeat(4, 250px); }
+  .gh-main{ top: 26vh; }
+  .gh-actions{ margin-top: 26px; }
+  .gh-cards{ position: static; margin: 24px var(--pad) 0; }
+  .game-hub{ overflow-y: auto; padding-top: 1px; }
+  .card-activity, .card-details{ width: 100%; }
+  .simple-hub-in{ top: 34vh; }
+  .library{ padding-top: 150px; }
+  .lib-grid{ grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+  .lib-item{ width: 100%; height: auto; aspect-ratio: 1; }
+  .ex-news, .ex-downloads{ display: none; }
+  .ex-grid{ grid-template-columns: repeat(3, 250px); }
+  .pad-hint{ left: 12px; bottom: 12px; padding: 8px 12px 8px 10px; gap: 8px; }
+  .pad-hint .ph-ico{ width: 28px; height: 28px; font-size: 17px; }
+}
+@media (max-height: 700px) and (min-width: 761px){
+  .gh-main{ top: 33vh; }
+  .gh-actions{ margin-top: 24px; }
+  .gh-cards{ top: 57vh; }
+  .gh-card{ min-height: 96px; padding: 11px 16px; }
+}
+</style>
+</head>
+<body class="booting">
+<div id="boot-stage" aria-hidden="true">
+  <div class="bs-base"></div>
+  <div class="bs-beam"></div>
+  <div class="bs-shafts"></div>
+  <div class="bs-source"></div>
+  <div class="bs-floor"></div>
+  <canvas class="bs-particles" id="bs-particles"></canvas>
+  <div class="bs-black"></div>
+</div>
+<div class="welcome" id="welcome" aria-label="User select">
+  <div class="ws-clock" id="ws-clock">12:00 PM</div>
+  <div class="ws-title">Welcome Back to PS5 Game Launcher</div>
+  <div class="ws-sub">Who's using this controller?</div>
+  <div class="ws-row">
+    <div class="ws-item ws-add" data-ws="0" style="--i:0">
+      <button class="ws-av" type="button" aria-label="Add User"><span class="ws-plus">+</span></button>
+      <div class="ws-name">Add User</div>
+    </div>
+    <div class="ws-item ws-user sel" data-ws="1" style="--i:1">
+      <div class="ws-pad"><span>1</span><span class="ico" data-ic="gamepad"></span></div>
+      <button class="ws-av fx focused" id="ws-player" type="button" aria-label="Player"><span class="ws-avatar">P</span></button>
+      <div class="ws-name">Player</div>
+      <div class="ws-opt"><kbd>⏎</kbd><span>Options</span></div>
+    </div>
+  </div>
+  <button class="ws-power fx" id="ws-power" type="button" title="Power" aria-label="Power"><span class="ico" data-ic="power"></span></button>
+  <div class="ws-select"><kbd>Enter</kbd><span>Select</span></div>
+</div>
+<canvas id="bg-canvas" aria-hidden="true"></canvas>
+<div id="veil" aria-hidden="true"></div>
+
+<div id="blue-bg" aria-hidden="true">
+  <div class="bb-base"></div>
+  <div class="bb-nebula"></div>
+  <svg class="bb-dots" id="bb-dots" preserveAspectRatio="none"></svg>
+  <svg class="bb-waves" id="bb-waves" viewBox="0 0 1440 520" preserveAspectRatio="none"></svg>
+</div>
+
+<div id="hero-bg" aria-hidden="true">
+  <div class="hero-layer" id="hero-a"></div>
+  <div class="hero-layer" id="hero-b"></div>
+  <div class="hero-scrim"></div>
+</div>
+
+<main id="views">
+  <header class="topbar">
+    <nav class="tb-tabs" aria-label="Sections">
+      <button class="tb-tab active" data-tab="games" type="button">Games</button>
+      <button class="tb-tab" data-tab="media" type="button">Media</button>
+    </nav>
+    <div class="tb-right">
+      <button class="tb-icon" title="Search" aria-label="Search" data-toast="Search — not available in this demo" type="button"><span class="ico" data-ic="search"></span></button>
+      <button class="tb-icon" title="Settings" aria-label="Settings" data-toast="Settings — not available in this demo" type="button"><span class="ico" data-ic="gear"></span></button>
+      <button class="tb-plat" title="Xbox" aria-label="Xbox" data-plat="Xbox" type="button">
+        <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M6.6 4.5a15 15 0 0 1 18.8 0C23 3.9 19 5.7 16 7.6 13 5.7 9 3.9 6.6 4.5ZM5 6C1 10-1.7 19 5 26c-1.2-3.3 3-10.3 7.9-15C9 7.6 6.5 5.7 5 6Zm22 0c4 4 6.7 13 0 20 1.2-3.3-3-10.3-7.9-15C23 7.6 25.5 5.7 27 6ZM6.6 27.7C5.5 25.6 11 18.5 16 14.5c5 4 10.5 11.1 9.4 13.2a15 15 0 0 1-18.8 0Z"/></svg>
+      </button>
+      <button class="tb-plat" title="PlayStation 3" aria-label="PlayStation 3" data-plat="PlayStation 3" type="button">
+        <img src="https://psclaud.com/assets/ps3-icon.png" alt="" loading="eager">
+      </button>
+      <button class="tb-plat" title="PlayStation 4" aria-label="PlayStation 4" data-plat="PlayStation 4" type="button">
+        <img src="https://psclaud.com/assets/ps4-logo.png" alt="" loading="eager">
+      </button>
+      <button class="tb-plat" title="PlayStation 2" aria-label="PlayStation 2" data-plat="PlayStation 2" type="button">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <circle cx="24" cy="24" r="23" fill="#080b18" stroke="#829de3" stroke-width="1.5"/>
+          <path d="M5 19h11v5H6v6 M18 30h6V19h6 M32 19h10v5H32v6h10" stroke="#8abaff" fill="none" stroke-width="1.9" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <button class="tb-plat" title="Nintendo Switch" aria-label="Nintendo Switch" data-plat="Nintendo Switch" type="button">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <circle cx="24" cy="24" r="23.5" fill="#e60012"/>
+          <path d="M22 9h-3a9 9 0 0 0-9 9v12a9 9 0 0 0 9 9h3Z" fill="none" stroke="#fff" stroke-width="2.6"/>
+          <circle cx="16.6" cy="18" r="3.1" fill="#fff"/>
+          <path fill="#fff" fill-rule="evenodd" d="M26 7.7h3A10.3 10.3 0 0 1 39.3 18v12A10.3 10.3 0 0 1 29 40.3h-3ZM32.5 23a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 1 0 0-7.2Z"/>
+        </svg>
+      </button>
+      <button class="tb-profile" title="Player" aria-label="Profile" data-toast="Player — online" type="button">
+        <span class="avatar">P</span><i class="tb-online"></i>
+      </button>
+      <div class="tb-clock" id="clock">12:10 PM</div>
+    </div>
+  </header>
+
+  <div id="carousel" class="carousel" role="listbox" aria-label="Games carousel"></div>
+  <div id="tile-label" class="tile-label"><span id="tile-name">Explore</span><span id="tile-badge" class="badge" hidden>PC</span></div>
+
+  <!-- ===== Explore dashboard ===== -->
+  <section id="explore" class="explore show" aria-label="Explore">
+    <h2 class="ex-welcome">Welcome back, Player</h2>
+    <div class="ex-scroll">
+      <div class="ex-grid">
+        <button class="ex-card ex-activity" style="grid-area:1/1" type="button" data-toast="Your activity">
+          <div class="ex-stats">
+            <span class="ex-stat"><span class="ico" data-ic="gamepad"></span><b id="stat-games">23</b></span>
+            <span class="ex-stat"><span class="ico" data-ic="clock"></span><b>0h</b></span>
+            <span class="ex-stat"><span class="ico" data-ic="camera"></span><b>0</b></span>
+            <span class="ex-stat"><span class="ico" data-ic="heart"></span><b>0</b></span>
+          </div>
+          <div class="ex-most"><span class="ico" data-ic="trophy"></span><span>No play time yet</span></div>
+          <div class="ex-most-line"><span>Most played</span><span></span></div>
+          <div class="ex-bar"><i></i></div>
+        </button>
+
+        <button class="ex-card ex-pad" style="grid-area:2/1" type="button" data-toast="No controller connected">
+          <span class="ex-ring">
+            <svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="42"/><circle class="lvl" cx="50" cy="50" r="42"/></svg>
+            <span class="ex-ring-in"><small>1</small><span class="ico" data-ic="gamepad"></span></span>
+          </span>
+          <span class="ex-pad-text"><span class="ex-pad-name">No Controller</span><span class="ex-dim">Connect a controller to play</span></span>
+        </button>
+
+        <button class="ex-card ex-storage" style="grid-area:3/1" type="button" data-toast="Storage: 0 KB free">
+          <span class="ex-st-text">
+            <span class="ex-head"><span class="ico" data-ic="drive"></span><span>No drives found</span></span>
+            <span class="ex-key"><b class="ex-dot games"></b>Games and Apps</span>
+            <span class="ex-key"><b class="ex-dot media"></b>Media Gallery</span>
+            <span class="ex-key"><b class="ex-dot other"></b>Other</span>
+          </span>
+          <span class="ex-donut">
+            <svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="40"/></svg>
+            <span class="ex-free"><b>0 KB</b><small>Free</small></span>
+          </span>
+        </button>
+
+        <button class="ex-card ex-captures" style="grid-area:1/2/span 3/span 1" type="button" data-toast="No captures yet">
+          <span class="ex-cap-empty"><span class="ico" data-ic="camera"></span><span>No captures yet</span></span>
+          <span class="ex-cap-shade"></span>
+          <span class="ex-cap-label"><span class="ico" data-ic="camera"></span><span>Game Captures</span></span>
+        </button>
+
+        <button class="ex-card ex-friends" style="grid-area:1/3/span 2/span 1" type="button" data-toast="Steam Friends — not linked">
+          <span class="ex-head big"><span class="ico" data-ic="friends"></span><span>Friends</span></span>
+          <span class="ex-dim ex-friends-setup">Set up Steam Friends to see who’s online and what they play.</span>
+          <span class="ex-link">Set Up<span class="ico" data-ic="chevron"></span></span>
+        </button>
+
+        <button class="ex-card ex-recent" style="grid-area:3/3" type="button" data-toast="Nothing played yet">
+          <span class="ex-head"><span class="ico" data-ic="clock"></span><span>Recently Played</span></span>
+          <span class="ex-dim">Games you play show up here.</span>
+        </button>
+
+        <button class="ex-card ex-news" style="grid-area:1/4/span 2/span 1" type="button" data-toast="What’s new in PS5 Game Launcher 2.0.0">
+          <span class="ex-title">What’s New</span>
+          <span class="ex-news-sub">PS5 Game Launcher 2.0.0</span>
+          <span class="ex-news-more">See what changed<span class="ico" data-ic="chevron"></span></span>
+        </button>
+
+        <button class="ex-card ex-downloads" style="grid-area:3/4" type="button" data-toast="No downloads">
+          <span class="ex-head"><span class="ico" data-ic="download"></span><span>Downloads</span></span>
+          <span class="ex-dim">No downloads</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Game hub ===== -->
+  <section id="game-hub" class="game-hub" aria-label="Game details">
+    <div class="gh-main">
+      <h1 id="gh-title" class="gh-title">Astro Bot</h1>
+      <div class="gh-actions">
+        <button id="play-btn" class="pill-btn" type="button"><span>Play</span></button>
+        <button id="opt-btn" class="round-btn" type="button" title="Options" aria-label="Options"><span class="ico" data-ic="dots"></span></button>
+      </div>
+    </div>
+    <div class="gh-cards">
+      <div class="gh-card card-activity">
+        <div class="ex-head"><span class="ico" data-ic="clock"></span><span>Your Activity</span></div>
+        <div class="stats3">
+          <div><b id="stat-playtime">—</b><span>Play time</span></div>
+          <div><b id="stat-last">—</b><span>Last played</span></div>
+          <div><b id="stat-launches">0</b><span>Launches</span></div>
+        </div>
+        <div class="card-foot" id="stat-added">Added Dec 13, 2026</div>
+      </div>
+      <div class="gh-card card-about">
+        <div class="ex-head"><span class="ico" data-ic="info"></span><span>About</span></div>
+        <p class="about-text" id="gh-desc"></p>
+      </div>
+      <div class="gh-card card-details">
+        <div class="ex-head"><span class="ico" data-ic="list"></span><span>Game Details</span></div>
+        <div id="gh-details"></div>
+        <div class="det-foot">Open file location</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Store / Media hub ===== -->
+  <section id="simple-hub" class="simple-hub" aria-label="Store">
+    <div class="sh-ghost" aria-hidden="true">
+      <div class="sh-spin"></div>
+      <div class="sh-spin s2"></div>
+      <span class="ico" id="sh-ghost-ico" data-ic="bag"></span>
+    </div>
+    <div class="simple-hub-in">
+      <h1 id="simple-title">Steam Store</h1>
+      <button id="simple-btn" class="pill-btn" type="button">Open Library</button>
+    </div>
+  </section>
+
+  <!-- ===== Library ===== -->
+  <section id="library" class="library" aria-label="Game Library">
+    <div class="lib-head"><span id="lib-count">All: 22</span><span class="lib-sort">Sort by: Recently Played</span></div>
+    <div class="lib-grid" id="lib-grid"></div>
+  </section>
+</main>
+
+<div id="launch-overlay" class="launch-overlay" role="dialog" aria-hidden="true">
+  <div class="launch-art" aria-hidden="true">
+    <div class="launch-bg" id="launch-bg"></div>
+    <div class="launch-dim"></div>
+    <div class="launch-shade"></div>
+  </div>
+  <div class="lo-inner">
+    <img class="lo-logo" id="lo-logo" src="" alt="">
+    <div class="lo-title" id="lo-title"></div>
+    <div class="lo-status"><span class="spinner"></span><span>Launching…</span></div>
+    <div class="lo-progress"><i></i></div>
+  </div>
+</div>
+<div id="toast" class="toast" role="status"></div>
+<div id="pad-hint" class="pad-hint" role="status" aria-live="polite">
+  <span class="ph-ico"><span class="ico" data-ic="gamepad"></span></span>
+  <span class="ph-text"><b id="pad-hint-title"></b><small id="pad-hint-sub"></small></span>
+</div>
+
+<script>
+/* ================= Icons ================= */
+const S = (inner, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${inner}</svg>`;
+const ICON = {
+  compass: S('<circle cx="12" cy="12" r="8.6"/><path d="m15.6 8.4-2.2 5-5 2.2 2.2-5z" fill="currentColor"/>'),
+  bag: S('<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0"/>'),
+  music: S('<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>'),
+  library: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="4" width="5.2" height="5.2" rx="1.1"/><rect x="9.4" y="4" width="5.2" height="5.2" rx="1.1"/><rect x="15.8" y="4" width="5.2" height="5.2" rx="1.1"/><path d="M7.1 13.6h9.8a3.4 3.4 0 0 1 3.3 4.1l-.4 1.9a1.9 1.9 0 0 1-3.3.8l-.8-1h-7.4l-.8 1a1.9 1.9 0 0 1-3.3-.8l-.4-1.9a3.4 3.4 0 0 1 3.3-4.1z"/></svg>`,
+  search: S('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/>'),
+  gear: S('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>'),
+  gamepad: S('<path d="M7.2 9.5h9.6c1.9 0 3.5 1.3 3.9 3.1l.7 3.3c.4 1.9-1.9 3-3.1 1.5l-1.2-1.4H6.9l-1.2 1.4c-1.2 1.5-3.5.4-3.1-1.5l.7-3.3c.4-1.8 2-3.1 3.9-3.1z"/><path d="M8 12v3M6.5 13.5h3"/><circle cx="15.6" cy="12.6" r=".8" fill="currentColor" stroke="none"/><circle cx="17.6" cy="14.2" r=".8" fill="currentColor" stroke="none"/>'),
+  clock: S('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>'),
+  camera: S('<path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.4"/>'),
+  heart: S('<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.2 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>'),
+  trophy: S('<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M9.5 17h5l.5 3h-6z"/>'),
+  drive: S('<ellipse cx="12" cy="6" rx="7" ry="2.6"/><path d="M5 6v12c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6V6"/><path d="M5 12c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6"/>'),
+  friends: S('<circle cx="9" cy="8" r="3.2"/><path d="M3 19a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 13.2A5 5 0 0 1 21 18"/>'),
+  chevron: S('<path d="m9 6 6 6-6 6"/>', 'stroke-width="2.6"'),
+  download: S('<path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14"/>'),
+  info: S('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'),
+  dots: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/></svg>`,
+  list: S('<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>'),
+  power: S('<path d="M12 3.5v8.2"/><path d="M6.6 7.3a7.6 7.6 0 1 0 10.8 0"/>')
+};
+document.querySelectorAll('[data-ic]').forEach(el => { el.innerHTML = ICON[el.dataset.ic] || ''; });
+
+/* ================= Data ================= */
+const ASSET = 'https://psclaud.com';
+const lib = id => `${ASSET}/assets/library/${id}`;
+const sim = id => `${ASSET}/simulations/${id}/dashboard`;
+
+/*
+ * Key art per game, taken from the live launcher's catalog
+ * (psclaud.com/simulations/zelda/dashboard/license-compliance/.../browser-catalog.json):
+ * most games ship background.webp, FC 27 and Astro Bot use their own files, and the
+ * five hosted simulations (Zelda, The Witcher 4, NBA 2K27, Roblox, Minecraft) serve
+ * their background from /simulations/<id>/dashboard/.
+ */
+const GAMES = [
+  { key: 'astro-bot', name: 'Astro Bot', icon: lib('browser-astro-bot') + '/icon.webp', hero: lib('browser-astro-bot') + '/icon.webp', developer: 'Team Asobi', publisher: 'Sony Interactive Entertainment', badge: 'PC', desc: 'ASTRO and his crew blast off on a galaxy-spanning adventure! Explore 50+ planets, rescue your bot buddies and take on playful bosses.' },
+  { key: 'ufc-6', name: 'UFC 6', icon: lib('browser-ufc-6') + '/icon.webp', hero: lib('browser-ufc-6') + '/background.webp?v=0', developer: 'EA Vancouver', publisher: 'EA Sports', badge: 'PC', desc: 'Step into the Octagon for the next evolution of the series, with reimagined striking, deeper grappling and a stacked roster of fighters.' },
+  { key: 'zelda', name: 'The Legend of Zelda', icon: sim('zelda') + '/icon.webp', hero: sim('zelda') + '/background.webp?v=0', developer: 'Nintendo', publisher: 'Nintendo', badge: 'PC', desc: 'An open-world adventure across the skies, the surface and the depths of Hyrule. Build, fuse and explore at your own pace.' },
+  { key: 'witcher-4', name: 'The Witcher 4', icon: sim('the-witcher-4') + '/icon.webp', hero: sim('the-witcher-4') + '/background.webp?v=0', developer: 'CD Projekt Red', publisher: 'CD Projekt', badge: 'PC', desc: 'A brand-new saga in The Witcher universe. Venture across the Continent and face its darkest legends in a single-player open-world RPG.' },
+  { key: 'nba-2k27', name: 'NBA 2K27', icon: sim('nba-2k27') + '/icon.webp', hero: sim('nba-2k27') + '/background.webp?v=0', developer: 'Visual Concepts', publisher: '2K Sports', badge: 'PC', desc: 'The next chapter of basketball simulation: refined shooting mechanics, smarter AI teammates and the deepest MyCAREER yet.' },
+  { key: 'roblox', name: 'Roblox', icon: sim('roblox') + '/icon.webp', hero: sim('roblox') + '/background.webp?v=0', developer: 'Roblox Corporation', publisher: 'Roblox Corporation', badge: 'PC', desc: 'Millions of experiences built by a global community. Play, create and share together in a universe that never stops growing.' },
+  { key: 'minecraft', name: 'Minecraft', icon: sim('minecraft') + '/icon.webp', hero: sim('minecraft') + '/background.webp?v=0', developer: 'Mojang Studios', publisher: 'Xbox Game Studios', badge: 'PC', desc: 'Build, explore and survive in a world made entirely of blocks. Go it alone or team up with friends for endless adventures.' },
+  { key: 'tlou2', name: 'The Last of Us Part II Remastered', icon: lib('browser-the-last-of-us-part-ii-remastered') + '/icon.webp', hero: lib('browser-the-last-of-us-part-ii-remastered') + '/background.webp?v=0', developer: 'Naughty Dog', publisher: 'Sony Interactive Entertainment', badge: 'PC', desc: 'Five years after the first game, Ellie embarks on a brutal journey of revenge across a post-pandemic America.' },
+  { key: 'spider-man-2', name: "Marvel's Spider-Man 2", icon: lib('browser-marvels-spider-man-2') + '/icon.webp', hero: lib('browser-marvels-spider-man-2') + '/background.webp?v=0', developer: 'Insomniac Games', publisher: 'Sony Interactive Entertainment', badge: 'PC', desc: 'Peter Parker and Miles Morales swing back into action across an expanded Marvel’s New York and face Venom himself.' },
+  { key: 'elden-ring', name: 'Elden Ring', icon: lib('browser-elden-ring') + '/icon.webp', hero: lib('browser-elden-ring') + '/background.webp?v=0', developer: 'FromSoftware', publisher: 'Bandai Namco Entertainment', badge: 'PC', desc: 'Rise, Tarnished, and be guided by grace to brandish the power of the Elden Ring in the Lands Between.' },
+  { key: 'battlefield-6', name: 'Battlefield 6', icon: lib('browser-battlefield-6') + '/icon.webp', hero: lib('browser-battlefield-6') + '/background.webp?v=0', developer: 'DICE', publisher: 'Electronic Arts', badge: 'PC', desc: 'All-out warfare returns with massive battles, destructible environments and the franchise’s signature squad play.' },
+  { key: 'wukong', name: 'Black Myth: Wukong', icon: lib('browser-black-myth-wukong') + '/icon.webp', hero: lib('browser-black-myth-wukong') + '/background.webp?v=0', developer: 'Game Science', publisher: 'Game Science', badge: 'PC', desc: 'An action RPG rooted in Chinese mythology. Play as the Destined One on a journey inspired by Journey to the West.' },
+  { key: 'cyberpunk-2077', name: 'Cyberpunk 2077', icon: lib('browser-cyberpunk-2077') + '/icon.webp', hero: lib('browser-cyberpunk-2077') + '/background.webp?v=0', developer: 'CD Projekt Red', publisher: 'CD Projekt', badge: 'PC', desc: 'An open-world RPG set in the megalopolis of Night City. Play as V, a mercenary outlaw chasing a one-of-a-kind implant.' },
+  { key: 'fc-27', name: 'EA Sports FC 27', icon: lib('browser-ea-sports-fc-27') + '/reference-icon.png', hero: lib('browser-ea-sports-fc-27') + '/clean-background-1440p.webp?v=0', developer: 'EA Vancouver', publisher: 'EA Sports', badge: 'PC', desc: 'The world’s game returns with authentic leagues, clubs and next-generation HyperMotion play on the pitch.' },
+  { key: 'forza-horizon-5', name: 'Forza Horizon 5', icon: lib('browser-forza-horizon-5') + '/icon.webp', hero: lib('browser-forza-horizon-5') + '/background.webp?v=0', developer: 'Playground Games', publisher: 'Xbox Game Studios', badge: 'PC', desc: 'Explore the vibrant open world of Mexico in the ultimate Horizon adventure, with hundreds of the world’s greatest cars.' },
+  { key: 'forza-horizon-6', name: 'Forza Horizon 6', icon: lib('browser-forza-horizon-6') + '/icon.webp', hero: lib('browser-forza-horizon-6') + '/background.webp?v=0', developer: 'Playground Games', publisher: 'Xbox Game Studios', badge: 'PC', desc: 'The Horizon Festival heads to a brand-new destination full of speed, style and the franchise’s biggest world yet.' },
+  { key: 'gow-ragnarok', name: 'God of War Ragnarök', icon: lib('browser-god-of-war-ragnarok') + '/icon.webp', hero: lib('browser-god-of-war-ragnarok') + '/background.webp?v=0', developer: 'Santa Monica Studio', publisher: 'Sony Interactive Entertainment', badge: 'PC', desc: 'Kratos and Atreus journey through the Nine Realms in search of answers while Asgard prepares for war.' },
+  { key: 'gta-v', name: 'Grand Theft Auto V', icon: lib('browser-grand-theft-auto-v') + '/icon.webp', hero: lib('browser-grand-theft-auto-v') + '/background.webp?v=0', developer: 'Rockstar North', publisher: 'Rockstar Games', badge: 'PC', desc: 'Three very different criminals plot a series of daring heists across the sprawling city of Los Santos.' },
+  { key: 'gta-vi', name: 'Grand Theft Auto VI', icon: lib('browser-grand-theft-auto-vi') + '/icon.webp', hero: lib('browser-grand-theft-auto-vi') + '/background.webp?v=0', developer: 'Rockstar Games', publisher: 'Rockstar Games', badge: 'PC', desc: 'The next chapter of the Grand Theft Auto series heads to the state of Leonida and the neon-soaked streets of Vice City.' },
+  { key: 'hogwarts-legacy', name: 'Hogwarts Legacy', icon: lib('browser-hogwarts-legacy') + '/icon.webp', hero: lib('browser-hogwarts-legacy') + '/background.webp?v=0', developer: 'Avalanche Software', publisher: 'Warner Bros. Games', badge: 'PC', desc: 'Experience life as a student at Hogwarts in the 1800s and uncover a hidden truth of the wizarding world.' },
+  { key: 'rdr2', name: 'Red Dead Redemption 2', icon: lib('browser-red-dead-redemption-2') + '/icon.webp', hero: lib('browser-red-dead-redemption-2') + '/background.webp?v=0', developer: 'Rockstar Studios', publisher: 'Rockstar Games', badge: 'PC', desc: 'America, 1899. Arthur Morgan and the Van der Linde gang fight to survive as the Wild West comes to an end.' },
+  { key: 'steam-4099820', name: 'Ubisoft Connect Services', icon: lib('steam-4099820') + '/hero.jpg?v=0', hero: lib('steam-4099820') + '/hero.jpg?v=0', logo: lib('steam-4099820') + '/logo.png', developer: 'Ubisoft', publisher: 'Ubisoft', badge: 'STEAM', source: 'Steam', steamApp: '4099820', desc: 'No description available yet. Use Options › Change Artwork › Find on Steam to match this game.' }
+];
+
+const TILES_GAMES = [
+  { type: 'explore', name: 'Explore' },
+  { type: 'store', name: 'Steam Store' },
+  ...GAMES.map(g => ({ type: 'game', ...g })),
+  { type: 'library', name: 'Game Library' }
+];
+const TILES_MEDIA = [
+  { type: 'media', name: 'Media' },
+  { type: 'library', name: 'Game Library' }
+];
+
+/* ================= Blue background decoration ================= */
+(function buildBlueBg() {
+  const waves = document.getElementById('bb-waves');
+  let wv = '<defs><linearGradient id="wvGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8d9cff" stop-opacity="0"/><stop offset=".3" stop-color="#b9c2ff" stop-opacity=".6"/><stop offset=".68" stop-color="#9aa8ff" stop-opacity=".55"/><stop offset="1" stop-color="#8d9cff" stop-opacity="0"/></linearGradient></defs>';
+  for (let i = 0; i < 20; i++) {
+    const o = i * 4.2;
+    wv += `<path d="M -40 ${338 + o} C 300 ${256 + o}, 600 ${432 + o}, 960 ${348 + o} S 1300 ${236 + o}, 1480 ${264 + o}" fill="none" stroke="url(#wvGrad)" stroke-width="${i % 6 === 0 ? 1.6 : 1}" opacity="${(0.22 + (i % 5) * 0.11).toFixed(2)}"/>`;
+  }
+  waves.innerHTML = wv;
+
+  const dots = document.getElementById('bb-dots');
+  let rnd = 1234567;
+  const rand = () => { rnd = (rnd * 16807) % 2147483647; return rnd / 2147483647; };
+  let dotsHtml = '';
+  for (let i = 0; i < 54; i++) {
+    const x = (rand() * 1000).toFixed(1), y = (rand() * 1000).toFixed(1);
+    const r = (0.5 + rand() * 1.1).toFixed(2);
+    const cool = rand() < 0.4;
+    const op = (0.18 + rand() * 0.5).toFixed(2);
+    dotsHtml += `<circle cx="${x}" cy="${y}" r="${r}" fill="${cool ? '#a9c4ff' : '#ffffff'}" opacity="${op}"/>`;
+  }
+  dots.setAttribute('viewBox', '0 0 1000 1000');
+  dots.setAttribute('preserveAspectRatio', 'none');
+  dots.innerHTML = dotsHtml;
+})();
+
+/* ================= Starfield background ================= */
+(function initStarfield() {
+  const canvas = document.getElementById('bg-canvas');
+  const ctx = canvas.getContext('2d');
+  let W = 0, H = 0, dpr = 1;
+  let stars = [], bokeh = [], dust = [];
+  const warm = ['255,203,130', '255,182,104', '255,226,178', '255,163,92', '250,208,150', '255,236,205'];
+  const rand = (a, b) => a + Math.random() * (b - a);
+
+  function makeSprite(c, r, core) {
+    const size = Math.max(2, Math.ceil(r * 2));
+    const cvs = document.createElement('canvas');
+    cvs.width = cvs.height = Math.ceil(size * dpr);
+    const c2 = cvs.getContext('2d');
+    c2.scale(dpr, dpr);
+    const gr = c2.createRadialGradient(r, r, 0, r, r, r);
+    const peak = core ? 0.52 : 1;
+    gr.addColorStop(0, `rgba(${c},${peak})`);
+    gr.addColorStop(0.5, `rgba(${c},${peak * 0.72})`);
+    gr.addColorStop(0.85, `rgba(${c},${peak * 0.26})`);
+    gr.addColorStop(1, `rgba(${c},0)`);
+    c2.fillStyle = gr;
+    c2.beginPath(); c2.arc(r, r, r, 0, 6.2832); c2.fill();
+    if (core) {
+      c2.fillStyle = 'rgba(255,244,224,0.95)';
+      c2.beginPath(); c2.arc(r, r, Math.max(1.5, r * 0.17), 0, 6.2832); c2.fill();
+    }
+    return cvs;
+  }
+
+  function build() {
+    stars = [];
+    const nStars = Math.round((W * H) / 6200);
+    for (let i = 0; i < nStars; i++) {
+      const warmStar = Math.random() < 0.35;
+      const big = Math.random() < 0.12;
+      stars.push({
+        x: rand(0, W), y: rand(0, H), r: big ? rand(1.0, 1.7) : rand(0.35, 1.0),
+        a: rand(0.18, 0.85), tw: rand(0.6, 2.4), ph: rand(0, 6.2832),
+        vx: rand(-0.012, 0.012), vy: rand(-0.01, 0.01),
+        c: warmStar ? warm[(Math.random() * warm.length) | 0] : '235,240,255'
+      });
+    }
+    bokeh = [];
+    const nB = Math.round(Math.min(72, Math.max(34, W / 16)));
+    for (let i = 0; i < nB; i++) {
+      const bx = 0.04 + 1.04 * Math.pow(Math.random(), 0.58);
+      const by = 0.34 + 0.78 * Math.pow(Math.random(), 0.70);
+      const rr = 5 + Math.pow(Math.random(), 2.0) * Math.min(W, H) * 0.055;
+      const core = Math.random() < 0.34;
+      const c = warm[(Math.random() * warm.length) | 0];
+      bokeh.push({
+        x: bx * W, y: by * H, r: rr, c, core,
+        a: rand(0.10, 0.46) * (rr > 24 ? 0.92 : 1),
+        vx: rand(-0.045, 0.045), vy: rand(-0.03, 0.012),
+        ph: rand(0, 6.2832), ps: rand(0.15, 0.5),
+        sprite: makeSprite(c, rr, core)
+      });
+    }
+    dust = [];
+    for (let i = 0; i < 26; i++) {
+      dust.push({
+        x: rand(W * 0.1, W), y: rand(H * 0.42, H * 1.02), r: rand(1.0, 2.2),
+        a: rand(0.35, 0.9), c: warm[(Math.random() * warm.length) | 0],
+        tw: rand(1, 3), ph: rand(0, 6.2832), vx: rand(-0.03, 0.03), vy: rand(-0.03, 0.02)
+      });
+    }
+  }
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    build();
+  }
+
+  let last = 0;
+  function draw(now) {
+    const t = now * 0.001;
+    const dt = Math.min(2.5, last ? (now - last) / 16.67 : 1);
+    last = now;
+    // base
+    const g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, '#0a1122'); g.addColorStop(0.5, '#070c18'); g.addColorStop(1, '#05080f');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    // cool haze top-left
+    let rg = ctx.createRadialGradient(W * 0.08, H * 0.02, 0, W * 0.08, H * 0.02, Math.max(W, H) * 0.62);
+    rg.addColorStop(0, 'rgba(118,140,190,0.20)'); rg.addColorStop(0.45, 'rgba(70,90,140,0.08)'); rg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+    // warm haze bottom-right
+    rg = ctx.createRadialGradient(W * 0.78, H * 0.58, 0, W * 0.78, H * 0.58, Math.max(W, H) * 0.55);
+    rg.addColorStop(0, 'rgba(255,150,70,0.08)'); rg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+
+    ctx.globalCompositeOperation = 'lighter';
+    // bokeh
+    for (const b of bokeh) {
+      b.x += b.vx * dt; b.y += b.vy * dt;
+      if (b.x < -b.r * 2) b.x = W + b.r * 2;
+      if (b.x > W + b.r * 2) b.x = -b.r * 2;
+      if (b.y < H * 0.22 - b.r) b.y = H + b.r * 2;
+      if (b.y > H + b.r * 2) b.y = H * 0.28;
+      const pulse = 0.74 + 0.26 * Math.sin(t * b.ps + b.ph);
+      ctx.globalAlpha = Math.min(1, b.a * pulse * 1.6);
+      const d = b.r * 2;
+      ctx.drawImage(b.sprite, b.x - b.r, b.y - b.r, d, d);
+    }
+    ctx.globalAlpha = 1;
+    // dust
+    for (const d of dust) {
+      d.x += d.vx * dt; d.y += d.vy * dt;
+      if (d.y < H * 0.36) { d.y = H + 6; d.x = rand(W * 0.1, W); }
+      if (d.x < -4) d.x = W + 4; if (d.x > W + 4) d.x = -4;
+      const a = d.a * (0.6 + 0.4 * Math.sin(t * d.tw + d.ph));
+      ctx.fillStyle = `rgba(${d.c},${a})`;
+      ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 6.2832); ctx.fill();
+    }
+    // stars
+    for (const s of stars) {
+      s.x += s.vx * dt; s.y += s.vy * dt;
+      if (s.x < -2) s.x = W + 2; if (s.x > W + 2) s.x = -2;
+      if (s.y < -2) s.y = H + 2; if (s.y > H + 2) s.y = -2;
+      const a = s.a * (0.62 + 0.38 * Math.sin(t * s.tw + s.ph));
+      ctx.fillStyle = `rgba(${s.c},${a})`;
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.2832); ctx.fill();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    requestAnimationFrame(draw);
+  }
+
+  let rzT = 0;
+  window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(resize, 140); });
+  resize();
+  requestAnimationFrame(draw);
+})();
+
+/* ================= App state & elements ================= */
+const $ = s => document.querySelector(s);
+const carouselEl = $('#carousel');
+const labelEl = $('#tile-label');
+const viewsEl = $('#views');
+const exploreEl = $('#explore');
+const gameHubEl = $('#game-hub');
+const simpleHubEl = $('#simple-hub');
+const libraryEl = $('#library');
+const blueBgEl = $('#blue-bg');
+const veilEl = $('#veil');
+const heroBgEl = $('#hero-bg');
+const heroLayers = [$('#hero-a'), $('#hero-b')];
+const tileNameEl = $('#tile-name');
+const tileBadgeEl = $('#tile-badge');
+const simpleTitleEl = $('#simple-title');
+const simpleBtnEl = $('#simple-btn');
+const launchEl = $('#launch-overlay');
+const toastEl = $('#toast');
+const bootStageEl = $('#boot-stage');
+const welcomeEl = $('#welcome');
+
+let tab = 'games';
+let tiles = TILES_GAMES;
+let active = 0;
+let tileEls = [];
+let heroLayerCur = 0;
+let heroUrl = '';
+let heroToken = 0;
+const heroTintCache = new Map();
+const launchCounts = {};
+let suppressClickUntil = 0;
+let curMode = null;
+let navZone = 'carousel';       // 'carousel' | 'top' | 'actions' | 'explore' | 'library'
+let navIdx = 0;                  // focused item inside the current zone
+let booting = true;
+let introRunning = false;
+let introDone = false;
+let boot1 = 0, boot2 = 0, boot3 = 0;
+
+/* Like the original launcher, the animations always play (no OS reduced-motion short-circuit) */
+const REDUCE = false;
+/* Over-damped spring curves, as on the console's home screen */
+const SPRING_SLOW = 'linear(0, .1542, .4457, .7157, .9041, 1.0081, 1.049, 1.0528, 1.0402, 1.0241, 1.011, 1.0026, .9984, .9971, .9973, .9982, .999, .9996, 1, 1.0001, 1.0002, 1.0001, 1.0001, 1, 1)';
+const SPRING_SLOWER = 'linear(0, .0795, .2512, .4452, .6227, .7665, .8727, .9447, .9891, 1.0131, 1.0234, 1.0253, 1.0226, 1.018, 1.0132, 1.0088, 1.0053, 1.0028, 1.0011, 1.0001, .9996, .9994, .9994, .9994, .9996, .9997, .9998, .9999, .9999, 1)';
+
+/* Restart a CSS animation class (removes it again once it has played) */
+function replayClass(el, cls, ms = 1800) {
+  if (!el) return;
+  const key = '_rc_' + cls;
+  clearTimeout(el[key]);
+  el.classList.remove(cls);
+  void el.offsetWidth;
+  el.classList.add(cls);
+  el[key] = setTimeout(() => el.classList.remove(cls), ms);
+}
+
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/* ================= Carousel ================= */
+function metrics() {
+  const small = window.innerWidth <= 760;
+  const tile = small ? 68 : 92;
+  const step = small ? 49 : 66;
+  const extra = small ? 15 : 21;
+  const pad = small
+    ? Math.max(20, Math.min(40, window.innerWidth * 0.06))
+    : Math.min(112, Math.max(28, window.innerWidth * 0.089));
+  return { tile, step, extra, pad, anchor: pad + tile / 2 };
+}
+
+function layout() {
+  const m = metrics();
+  const root = document.documentElement.style;
+  root.setProperty('--pad', m.pad.toFixed(1) + 'px');
+  root.setProperty('--tile', m.tile + 'px');
+  tileEls.forEach((el, i) => {
+    const off = i - active;
+    const a = Math.abs(off);
+    const dir = off === 0 ? 0 : (off > 0 ? 1 : -1);
+    const cx = m.anchor + dir * (a === 0 ? 0 : a * m.step + m.extra);
+    const x = cx - m.tile / 2;
+    const s = off === 0 ? 1 : 0.63;
+    el.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0) scale(${s})`;
+    el.style.zIndex = off === 0 ? 20 : 10 - Math.min(a, 8);
+    el.style.opacity = a > 13 ? '0' : '1';
+    el.style.pointerEvents = a > 10 ? 'none' : 'auto';
+    el.classList.toggle('focused', off === 0 && navZone === 'carousel');
+    el.setAttribute('aria-selected', off === 0 ? 'true' : 'false');
+  });
+}
+
+function tileInner(t) {
+  if (t.type === 'explore') return `<div class="tile-inner"><div class="tile-art explore-art">${ICON.compass}</div></div>`;
+  if (t.type === 'store') return `<div class="tile-inner"><div class="tile-art store-art">${ICON.bag}</div></div>`;
+  if (t.type === 'media') return `<div class="tile-inner"><div class="tile-art media-art">${ICON.music}</div></div>`;
+  if (t.type === 'library') return `<div class="tile-inner"><div class="tile-art library-art">${ICON.library}</div></div>`;
+  if (t.logo) {
+    return `<div class="tile-inner"><div class="tile-art composite"><img class="ta-bg" src="${t.hero}" alt="" draggable="false"><div class="ta-shade"></div><img class="ta-logo" src="${t.logo}" alt="" draggable="false"></div></div>`;
+  }
+  return `<div class="tile-inner"><div class="tile-art cover"><img class="ta-img" src="${t.icon}" alt="" loading="eager" draggable="false" onerror="this.style.display='none';this.parentElement.style.background='linear-gradient(140deg,#2b3350,#141a2c)'"></div></div>`;
+}
+
+function buildCarousel(list) {
+  tiles = list;
+  carouselEl.innerHTML = '';
+  tileEls = tiles.map((t, i) => {
+    const el = document.createElement('div');
+    el.className = 'tile tile-' + t.type;
+    el.setAttribute('role', 'option');
+    el.setAttribute('aria-label', t.name);
+    el.title = t.name;
+    el.innerHTML = tileInner(t);
+    el.addEventListener('click', () => {
+      if (performance.now() < suppressClickUntil) return;
+      resetNavToCarousel();
+      if (active === i) activateTile(tiles[i]);
+      else focusTile(i);
+    });
+    carouselEl.appendChild(el);
+    return el;
+  });
+}
+
+function focusTile(i, opts = {}) {
+  if (booting || introRunning) return;
+  const n = tiles.length;
+  const next = Math.max(0, Math.min(n - 1, i));
+  if (!opts.force && next === active) return;
+  const changed = next !== active;
+  active = next;
+  layout();
+  updateUI(changed);
+}
+
+/* Move one tile along the row; at either end the tile bumps, as on the console */
+function stepTile(dir) {
+  if (booting || introRunning) return;
+  const next = active + dir;
+  if (next < 0 || next >= tiles.length) {
+    const el = tileEls[active];
+    if (el) replayClass(el, 'bump-' + (dir < 0 ? 'left' : 'right'), 340);
+    return;
+  }
+  focusTile(next);
+}
+
+/* The little press squish when the focused tile is opened */
+function pressTile() {
+  const el = tileEls[active];
+  const inner = el && el.querySelector('.tile-inner');
+  if (inner) replayClass(inner, 'press', 430);
+}
+
+/* ================= Hero background ================= */
+/* Cross-fades to the focused game's real key art (preloaded, so the fade never
+   waits on the network). The dominant colour is sampled for the lower scrim, as
+   on the original launcher; if the art fails to load we fall back to the icon. */
+function paintHero(url, tint) {
+  heroLayerCur = 1 - heroLayerCur;
+  const next = heroLayers[heroLayerCur];
+  next.style.backgroundImage = `url("${url}")`;
+  if (tint) heroBgEl.style.setProperty('--tint', tint);
+  else heroBgEl.style.removeProperty('--tint');
+  heroLayers.forEach(l => l.classList.toggle('show', l === next));
+  heroBgEl.classList.add('on');
+}
+
+function loadArt(src, cors) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    if (cors) img.crossOrigin = 'anonymous';
+    img.decoding = 'async';
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
+/* Dominant colour of the picture (24 × 12 sample, saturation-weighted), darkened
+   for use under text. Returns "r, g, b" or null when the pixels are unreadable. */
+function heroTintOf(img) {
+  try {
+    const c = document.createElement('canvas');
+    c.width = 24; c.height = 12;
+    const x = c.getContext('2d', { willReadFrequently: true });
+    x.drawImage(img, 0, 0, 24, 12);
+    const d = x.getImageData(0, 0, 24, 12).data;
+    let r = 0, g = 0, b = 0, n = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      const w = 1 + (Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2])) / 40;
+      r += d[i] * w; g += d[i + 1] * w; b += d[i + 2] * w; n += w;
+    }
+    const k = 0.38;
+    return `${Math.round((r / n) * k)}, ${Math.round((g / n) * k)}, ${Math.round((b / n) * k)}`;
+  } catch { return null; }
+}
+
+async function setHero(url, fallback) {
+  if (!url) { hideHero(); return; }
+  if (url === heroUrl) return;
+  heroUrl = url;
+  const token = ++heroToken;
+  /* CORS first so the tint can be read; a plain retry still shows the art if CORS ever fails */
+  let img = await loadArt(url, true);
+  if (token !== heroToken) return;
+  if (!img) { img = await loadArt(url, false); if (token !== heroToken) return; }
+  let tint = heroTintCache.get(url) || null;
+  if (img && !tint) { tint = heroTintOf(img); if (tint) heroTintCache.set(url, tint); }
+  if (!img) {
+    /* Neither request decoded an image: use the cover icon as a last resort */
+    if (!fallback || fallback === url) { paintHero(url, tint); return; }
+    const fb = await loadArt(fallback, false);
+    if (token !== heroToken) return;
+    paintHero(fb ? fallback : url, tint);
+    return;
+  }
+  paintHero(url, tint);
+}
+
+function hideHero() {
+  heroToken++;
+  if (!heroUrl && !heroBgEl.classList.contains('on')) return;
+  heroUrl = '';
+  heroLayers.forEach(l => l.classList.remove('show'));
+  heroBgEl.classList.remove('on');
+}
+
+/* ================= Mode switching ================= */
+function fillGameHub(t) {
+  $('#gh-title').textContent = t.name;
+  $('#gh-desc').textContent = t.desc;
+  const n = launchCounts[t.key] || 0;
+  $('#stat-playtime').textContent = n ? '0h' : '—';
+  $('#stat-last').textContent = n ? 'Just now' : '—';
+  $('#stat-launches').textContent = String(n);
+  $('#stat-added').textContent = 'Added Dec 13, 2026';
+  const html =
+    `<div class="det-row"><span>Source</span><span>${esc(t.source || 'Added manually')}</span></div>` +
+    (t.steamApp ? `<div class="det-row"><span>Steam App</span><span>${esc(t.steamApp)}</span></div>` : '') +
+    `<div class="det-row"><span>Developer</span><span>${esc(t.developer)}</span></div>` +
+    `<div class="det-row"><span>Publisher</span><span>${esc(t.publisher)}</span></div>`;
+  const detEl = $('#gh-details');
+  if (detEl.dataset.sig !== html) { detEl.innerHTML = html; detEl.dataset.sig = html; }
+}
+
+function showMode(t) {
+  const prev = curMode;
+  const prevType = prev ? prev.type : null;
+  const prevKey = prev ? prev.key : null;
+  const type = t.type;
+  curMode = { type, key: t.key || null };
+  exploreEl.classList.toggle('show', type === 'explore');
+  gameHubEl.classList.toggle('show', type === 'game');
+  simpleHubEl.classList.toggle('show', type === 'store' || type === 'media');
+  libraryEl.classList.toggle('show', type === 'library');
+  veilEl.classList.toggle('show', type === 'explore');
+  blueBgEl.classList.toggle('show', type === 'store' || type === 'media');
+  if (type === 'game') {
+    setHero(t.hero, t.icon);
+    fillGameHub(t);
+  } else {
+    hideHero();
+  }
+  if (type === 'store') {
+    simpleTitleEl.textContent = 'Steam Store';
+    simpleBtnEl.style.display = 'none';
+    $('#sh-ghost-ico').innerHTML = ICON.bag;
+  } else if (type === 'media') {
+    simpleTitleEl.textContent = 'Media';
+    simpleBtnEl.style.display = '';
+    simpleBtnEl.textContent = 'Open Library';
+    $('#sh-ghost-ico').innerHTML = ICON.music;
+  }
+  if (!booting && introDone) {
+    if (type === 'explore' && prevType !== 'explore') replayClass(exploreEl, 'enter', 1700);
+    if (type === 'game' && (prevType !== 'game' || prevKey !== t.key)) replayClass(gameHubEl, 'enter', 1900);
+    if ((type === 'store' || type === 'media') && prevType !== type) replayClass(simpleHubEl, 'enter', 1500);
+    if (type === 'library' && prevType !== 'library') { replayClass(libraryEl, 'enter', 2100); replayClass(libraryEl, 'anim-in', 600); }
+  }
+}
+
+function updateUI(changed = true) {
+  const t = tiles[active];
+  if (!t) return;
+  if (tileNameEl.textContent !== t.name) {
+    tileNameEl.textContent = t.name;
+    if (changed && introDone) replayClass(labelEl, 'swap', 520);
+  }
+  if (t.badge) {
+    tileBadgeEl.textContent = t.badge;
+    tileBadgeEl.hidden = false;
+  } else {
+    tileBadgeEl.hidden = true;
+  }
+  showMode(t);
+}
+
+/* ================= Library ================= */
+function buildLibrary() {
+  const grid = $('#lib-grid');
+  $('#lib-count').textContent = 'All: ' + (GAMES.length + 1);
+  grid.innerHTML = GAMES.map((g, i) =>
+    `<button class="lib-item" type="button" data-key="${g.key}" style="--i:${i}" title="${esc(g.name)}" aria-label="${esc(g.name)}"><img src="${g.icon}" alt="" loading="lazy" draggable="false" onerror="this.style.display='none'"></button>`
+  ).join('');
+  grid.querySelectorAll('.lib-item').forEach(btn => btn.addEventListener('click', () => {
+    const key = btn.dataset.key;
+    resetNavToCarousel();
+    if (tab !== 'games') { setTab('games', { focusKey: key }); return; }
+    const idx = tiles.findIndex(t => t.type === 'game' && t.key === key);
+    if (idx >= 0) focusTile(idx, { force: active !== idx });
+  }));
+}
+
+/* ================= Actions ================= */
+function activateTile(t) {
+  if (booting || introRunning) return;
+  pressTile();
+  if (t.type === 'game') playGame(t);
+  else if (t.type === 'library') libraryEl.scrollTo({ top: 0, behavior: 'smooth' });
+  else if (t.type === 'store') showToast('Steam Store — unavailable in this demo');
+  else if (t.type === 'media') showToast('Media — no captures yet');
+  else showToast('Explore — ' + GAMES.length + ' games in your library');
+}
+
+let launchTimer = 0;
+function playGame(t) {
+  if (launchEl.classList.contains('show') || booting || introRunning) return;
+  launchCounts[t.key] = (launchCounts[t.key] || 0) + 1;
+  $('#lo-title').textContent = t.name;
+  $('#lo-logo').src = t.icon;
+  $('#launch-bg').style.backgroundImage = `url("${t.hero || t.icon}")`;
+  launchEl.classList.remove('show');
+  void launchEl.offsetWidth;
+  launchEl.classList.add('show');
+  launchEl.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('launching');
+  clearTimeout(launchTimer);
+  launchTimer = setTimeout(closeLaunch, 4600);
+  const cur = tiles[active];
+  if (cur && cur.type === 'game' && cur.key === t.key) {
+    fillGameHub(cur);
+    replayClass($('#stat-launches'), 'pop', 720);
+  }
+}
+function closeLaunch() {
+  clearTimeout(launchTimer);
+  if (!launchEl.classList.contains('show')) return;
+  launchEl.classList.remove('show');
+  launchEl.setAttribute('aria-hidden', 'true');
+  document.body.classList.remove('launching');
+}
+
+let toastTimer = 0;
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+}
+
+let tabTimer = 0;
+function setTab(next, opts = {}) {
+  if (next === tab || booting || introRunning) return;
+  tab = next;
+  const tabBtns = document.querySelectorAll('.tb-tab');
+  const apply = () => {
+    navZone = 'carousel'; navIdx = 0; navClearFocus();
+    tabBtns.forEach(b => {
+      const on = b.dataset.tab === tab;
+      b.classList.toggle('active', on);
+      b.classList.toggle('boxed', on && tab === 'media');
+      if (on) replayClass(b, 'pop', 380);
+    });
+    buildCarousel(tab === 'games' ? TILES_GAMES : TILES_MEDIA);
+    active = 0;
+    if (opts.focusKey) {
+      const idx = tiles.findIndex(t => t.type === 'game' && t.key === opts.focusKey);
+      if (idx >= 0) active = idx;
+    }
+    layout();
+    updateUI(true);
+    libraryEl.scrollTop = 0;
+  };
+  if (opts.instant || REDUCE) { apply(); return; }
+  carouselEl.classList.add('switching');
+  labelEl.classList.add('switching');
+  clearTimeout(tabTimer);
+  tabTimer = setTimeout(() => {
+    apply();
+    carouselEl.classList.remove('switching');
+    labelEl.classList.remove('switching');
+    void carouselEl.offsetWidth;
+    /* Tiles slide in 30 ms apart, outward from the restored selection */
+    tileEls.forEach((el, i) => el.style.setProperty('--i', Math.abs(i - active)));
+    replayClass(carouselEl, 'tab-in', 1900);
+  }, 170);
+}
+
+/* ================= Clock ================= */
+function tickClock() {
+  const d = new Date();
+  let h = d.getHours();
+  const m = d.getMinutes();
+  const ap = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  const str = `${h}:${String(m).padStart(2, '0')} ${ap}`;
+  $('#clock').textContent = str;
+  const wsc = $('#ws-clock');
+  if (wsc) wsc.textContent = str;
+}
+
+/* ================= Boot: particles, welcome screen & home build-in ================= */
+(function bootParticles() {
+  const cv = $('#bs-particles');
+  if (!cv || REDUCE || !cv.getContext) return;
+  const ctx = cv.getContext('2d');
+  let W = 0, H = 0, parts = [];
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    parts = Array.from({ length: 44 }, () => ({
+      x: rnd(W * 0.2, W * 1.02), y: rnd(H * 0.35, H * 1.08), r: rnd(2.5, 10),
+      a: rnd(0.08, 0.34), vy: rnd(0.08, 0.36), vx: -rnd(0.02, 0.14),
+      ph: rnd(0, 6.283), ps: rnd(0.4, 1.3), warm: Math.random() < 0.8
+    }));
+  }
+  let last = 0;
+  function frame(now) {
+    if (bootPhase !== 'welcome') return;
+    const dt = Math.min(2.5, last ? (now - last) / 16.67 : 1); last = now;
+    const t = now * 0.001;
+    ctx.clearRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'lighter';
+    for (const p of parts) {
+      p.y -= p.vy * dt;
+      p.x += p.vx * dt * (0.6 + 0.4 * Math.sin(t * 0.6 + p.ph));
+      if (p.y < -30) { p.y = H + rnd(10, 60); p.x = rnd(W * 0.3, W * 1.02); }
+      if (p.x < -30) { p.x = W + rnd(10, 60); p.y = rnd(H * 0.5, H * 1.05); }
+      const tw = 0.62 + 0.38 * Math.sin(t * p.ps + p.ph);
+      const c = p.warm ? '255,224,196' : '190,204,236';
+      const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
+      g.addColorStop(0, `rgba(${c},${(p.a * tw).toFixed(3)})`);
+      g.addColorStop(0.55, `rgba(${c},${(p.a * tw * 0.42).toFixed(3)})`);
+      g.addColorStop(1, `rgba(${c},0)`);
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.2832); ctx.fill();
+    }
+    requestAnimationFrame(frame);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+  requestAnimationFrame(frame);
+})();
+
+const wsItems = [...welcomeEl.querySelectorAll('.ws-item')];
+const wsPower = $('#ws-power');
+let bootPhase = 'welcome';      // 'welcome' → 'home' → 'ready'
+let wsSel = 1;                  // 0 = Add User, 1 = Player
+let wsOnPower = false;          // focus ring sits on the power button
+let wsLeaving = false;
+let introTimers = [];
+
+/* Keeps the chosen avatar centred in the row and moves the focus light */
+function wsRender() {
+  const av = parseFloat(getComputedStyle(wsItems[1].querySelector('.ws-av')).width) || 150;
+  const step = av * (35.2 / 29);
+  wsItems.forEach((it, i) => {
+    it.style.setProperty('--x', ((i - wsSel) * step).toFixed(1) + 'px');
+    const on = !wsOnPower && i === wsSel;
+    it.classList.toggle('sel', on);
+    it.querySelector('.ws-av').classList.toggle('focused', on);
+  });
+  wsPower.classList.toggle('focused', wsOnPower);
+}
+
+function wsMove(dir) {
+  if (!welcomeEl.classList.contains('ready') || wsLeaving) return;
+  if (wsOnPower) {
+    if (dir < 0) { wsOnPower = false; wsRender(); }
+    else replayClass(wsPower, 'bump-right', 340);
+    return;
+  }
+  if (dir < 0) {
+    if (wsSel === 0) { replayClass(wsItems[0], 'bump-left', 360); return; }
+    wsSel = 0; wsRender();
+  } else {
+    if (wsSel === 1) { wsOnPower = true; wsRender(); return; }
+    wsSel = 1; wsRender();
+  }
+}
+
+function wsChoose(which) {
+  if (!welcomeEl.classList.contains('ready') || wsLeaving) return;
+  const activeEl = document.activeElement;
+  if (activeEl && activeEl !== document.body && activeEl.blur) activeEl.blur();
+  const target = which === undefined ? (wsOnPower ? 'power' : wsSel) : which;
+  if (target === 'power') {
+    replayClass(wsPower, 'bump-up', 360);
+    showToast('Power — Rest Mode · Turn Off · Restart');
+    return;
+  }
+  if (target === 0) {
+    replayClass(wsItems[0], 'bump-up', 420);
+    showToast('Add User — not available in this demo');
+    return;
+  }
+  /* Player chosen: the other tiles fade, then the welcome fades into the boot stage */
+  wsLeaving = true;
+  wsSel = 1; wsOnPower = false; wsRender();
+  if (REDUCE) { playHomeIntro(); return; }
+  welcomeEl.classList.add('chosen');
+  setTimeout(() => welcomeEl.classList.add('out'), 140);
+  setTimeout(playHomeIntro, 460);
+}
+
+/*
+ * Home build-in, as on the console's Home app:
+ *   0 ms:   the row (with its tiles) slides in from one screen width to the right
+ *           and fades in; every tile grows from nothing to its small size, 30 ms apart.
+ *   600 ms: focus springs to the selected tile, the row rises into place, the top bar
+ *           drops in and the boot stage fades away.
+ *   933 ms: the selected tile's title fades in.
+ *   1450 ms: the hub rises in from below.
+ */
+function playHomeIntro() {
+  introTimers.forEach(clearTimeout); introTimers = [];
+  bootPhase = 'home';
+  wsLeaving = true;
+  navZone = 'carousel'; navIdx = 0; navClearFocus();
+  welcomeEl.classList.add('hide');
+  buildCarousel(TILES_GAMES);
+  active = 0;
+  layout();
+  updateUI(false);
+  heroLayers.forEach(l => l.classList.remove('show'));
+  heroBgEl.classList.remove('on');
+  document.body.classList.remove('booting');
+  document.body.classList.add('intro');
+  viewsEl.classList.add('boot-play');
+  if (REDUCE) { finishHomeIntro(); return; }
+  const m = metrics();
+  const car = carouselEl;
+  const s0 = 0.63;
+  const yOff = m.tile * (1 - s0) / 2;
+  car.style.transition = 'none';
+  car.style.transform = `translateX(${window.innerWidth}px)`;
+  car.style.translate = `0 ${yOff.toFixed(1)}px`;
+  car.style.opacity = '0';
+  tileEls.forEach((el, i) => {
+    const cx = m.anchor + (i - active) * m.step;
+    el.style.transition = 'none';
+    el.style.transform = `translate3d(${(cx - m.tile / 2).toFixed(1)}px, 0, 0) scale(0)`;
+    el.classList.remove('focused');
+  });
+  void car.offsetWidth;
+  car.style.transition = `transform .92s ${SPRING_SLOWER}, opacity .92s ${SPRING_SLOWER}, translate .9s ${SPRING_SLOW}`;
+  car.style.transform = 'translateX(0px)';
+  car.style.opacity = '1';
+  tileEls.forEach((el, i) => {
+    const off = Math.abs(i - active);
+    const cx = m.anchor + (i - active) * m.step;
+    el.style.transition = `transform .9s ${SPRING_SLOWER} ${off * 30}ms`;
+    el.style.transform = `translate3d(${(cx - m.tile / 2).toFixed(1)}px, 0, 0) scale(${s0})`;
+  });
+  introTimers.push(setTimeout(() => {
+    tileEls.forEach(el => { el.style.transition = `transform .9s ${SPRING_SLOW}, opacity .3s var(--ease)`; });
+    layout();
+    car.style.translate = '0px 0px';
+    viewsEl.classList.remove('boot-play');
+    viewsEl.classList.add('boot-ring', 'boot-top');
+    bootStageEl.classList.add('leave');
+  }, 600));
+  introTimers.push(setTimeout(() => { viewsEl.classList.add('boot-title'); }, 933));
+  introTimers.push(setTimeout(() => { viewsEl.classList.add('boot-hub'); }, 1450));
+  introTimers.push(setTimeout(finishHomeIntro, 2480));
+}
+
+function finishHomeIntro() {
+  introTimers.forEach(clearTimeout); introTimers = [];
+  ['boot-play', 'boot-ring', 'boot-top', 'boot-title', 'boot-hub'].forEach(c => viewsEl.classList.remove(c));
+  carouselEl.style.transition = carouselEl.style.transform = carouselEl.style.translate = carouselEl.style.opacity = '';
+  tileEls.forEach(el => { el.style.transition = ''; });
+  bootStageEl.style.display = 'none';
+  document.body.classList.remove('intro', 'booting');
+  bootPhase = 'ready';
+  booting = false;
+  introRunning = false;
+  introDone = true;
+  layout();
+}
+
+function startBoot() {
+  tickClock();
+  wsRender();
+  requestAnimationFrame(() => {
+    bootStageEl.classList.add('lit');
+    welcomeEl.classList.add('in');
+    setTimeout(() => welcomeEl.classList.add('ready'), REDUCE ? 40 : 1000);
+  });
+}
+
+/* Welcome screen input */
+wsItems.forEach((it, i) => {
+  it.querySelector('.ws-av').addEventListener('click', () => {
+    if (bootPhase !== 'welcome') return;
+    if (!welcomeEl.classList.contains('ready') || wsLeaving || performance.now() < suppressClickUntil) return;
+    wsSel = i; wsOnPower = false; wsRender();
+    wsChoose(i);
+  });
+});
+wsItems[1].querySelector('.ws-opt').addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (bootPhase === 'welcome' && !wsLeaving) showToast('Options — Change Profile Picture · Delete User');
+});
+wsPower.addEventListener('click', () => {
+  if (bootPhase !== 'welcome' || !welcomeEl.classList.contains('ready') || wsLeaving) return;
+  wsOnPower = true; wsRender();
+  wsChoose('power');
+});
+
+/* ================= Events ================= */
+document.querySelectorAll('.tb-tab').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
+document.querySelectorAll('[data-toast]').forEach(el => el.addEventListener('click', () => showToast(el.dataset.toast)));
+document.querySelectorAll('[data-plat]').forEach(el => el.addEventListener('click', () => showToast(el.dataset.plat + ' — no games installed')));
+launchEl.addEventListener('click', closeLaunch);
+$('#play-btn').addEventListener('click', () => { const t = tiles[active]; if (t && t.type === 'game') playGame(t); });
+$('#opt-btn').addEventListener('click', () => showToast('Options — Change Artwork · Find on Steam · Remove'));
+simpleBtnEl.addEventListener('click', () => {
+  resetNavToCarousel();
+  const i = tiles.findIndex(t => t.type === 'library');
+  if (i >= 0) focusTile(i);
+});
+
+/* Anything during the home build-in skips it straight to the finished home */
+window.addEventListener('pointerdown', () => {
+  if (bootPhase === 'home') finishHomeIntro();
+}, true);
+
+let wheelLock = 0;
+window.addEventListener('wheel', (e) => {
+  const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+  if (bootPhase === 'home') { if (e.cancelable) e.preventDefault(); finishHomeIntro(); return; }
+  if (bootPhase === 'welcome') {
+    if (e.cancelable) e.preventDefault();
+    if (Math.abs(d) > 12) wsMove(d > 0 ? 1 : -1);
+    return;
+  }
+  if (launchEl.classList.contains('show')) return;
+  if (libraryEl.classList.contains('show') && libraryEl.contains(e.target)) return;
+  const now = performance.now();
+  if (now < wheelLock) { if (e.cancelable) e.preventDefault(); return; }
+  if (Math.abs(d) < 3) return;
+  if (e.cancelable) e.preventDefault();
+  resetNavToCarousel();
+  const prev = active;
+  focusTile(active + (d > 0 ? 1 : -1));
+  if (active === prev) {
+    const el = tileEls[active];
+    if (el) replayClass(el, 'bump-' + (d > 0 ? 'right' : 'left'), 340);
+  }
+  wheelLock = now + 240;
+}, { passive: false });
+
+/*
+ * Keyboard + Steam Input. While Steam is running, its default desktop layout
+ * turns the DualSense into keys: D-pad / left stick = arrows, ✕ = Enter,
+ * ○ = Space, □ = PageUp, △ = PageDown, Options = Tab, Share = Escape. Routing
+ * all of them through padAction keeps the page fully playable either way.
+ */
+const KEY_ACTIONS = {
+  ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down',
+  Enter: 'confirm', ' ': 'back', Escape: 'back', Backspace: 'back', Tab: 'options',
+  PageUp: 'l1', PageDown: 'r1', Home: 'guide'
+};
+window.addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.altKey || e.metaKey) return; // leave browser shortcuts alone
+  let action = KEY_ACTIONS[e.key];
+  if (!action) return;
+  if (e.key === ' ' && bootPhase === 'welcome') action = 'confirm';
+  e.preventDefault();
+  const dir = action === 'left' || action === 'right' || action === 'up' || action === 'down';
+  if (e.repeat && !dir) return;
+  if (!padNative && !padKeyMode) { padKeyMode = true; padHint(null); }
+  padAction(action);
+});
+
+let tx = 0, ty = 0;
+window.addEventListener('touchstart', (e) => {
+  if (e.touches.length !== 1) return;
+  tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+}, { passive: true });
+window.addEventListener('touchend', (e) => {
+  if (bootPhase === 'home') { finishHomeIntro(); return; }
+  if (bootPhase !== 'ready') return;
+  if (launchEl.classList.contains('show')) return;
+  if (libraryEl.classList.contains('show') && libraryEl.contains(e.target)) return;
+  const t = e.changedTouches[0];
+  const dx = t.clientX - tx, dy = t.clientY - ty;
+  if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    suppressClickUntil = performance.now() + 380;
+    resetNavToCarousel();
+    focusTile(active + (dx < 0 ? 1 : -1));
+  }
+}, { passive: true });
+
+window.addEventListener('resize', () => {
+  layout();
+  if (bootPhase === 'welcome') wsRender();
+});
+
+/* ================= Spatial navigation (gamepad, arrows, Steam Input) ================= */
+/*
+ * Focus zones:
+ *   carousel  the row of tiles (left/right)
+ *   top       the top bar: Games/Media, Search, Settings, platforms, Profile
+ *   actions   Play / Options of a game hub, or Open Library of the Media hub
+ *   explore   dashboard cards shown under the Explore tile
+ *   library   cover grid shown under the Game Library tile
+ * Up / Down move between the carousel and these zones; Left / Right move
+ * inside the focused zone. Only the focused zone shows the white focus light.
+ */
+function bumpFocus(el, dir) {
+  if (el) replayClass(el, 'bump-' + dir, 340);
+}
+
+function navItems(zone) {
+  if (zone === 'top') {
+    return [...document.querySelectorAll('.topbar .tb-tab, .topbar .tb-right button')]
+      .filter(el => !el.hidden && el.getClientRects().length > 0);
+  }
+  if (zone === 'actions') {
+    if (curMode && curMode.type === 'game') return [$('#play-btn'), $('#opt-btn')].filter(Boolean);
+    if (curMode && (curMode.type === 'media' || curMode.type === 'store') &&
+        simpleBtnEl && simpleBtnEl.style.display !== 'none') return [simpleBtnEl];
+    return [];
+  }
+  if (zone === 'explore') {
+    return [...exploreEl.querySelectorAll('.ex-card')].filter(el => el.getClientRects().length > 0);
+  }
+  if (zone === 'library') {
+    return [...document.querySelectorAll('#lib-grid .lib-item')].filter(el => el.getClientRects().length > 0);
+  }
+  return [];
+}
+
+function navClearFocus() {
+  document.querySelectorAll('.pad-focus').forEach(el => el.classList.remove('pad-focus'));
+}
+
+/* Paints the focus light for the current zone; falls back to the carousel when
+   a zone has nothing to focus (e.g. the Store tile, whose button is hidden). */
+function navSync() {
+  if (navZone === 'carousel') {
+    navClearFocus();
+    tileEls.forEach((el, i) => el.classList.toggle('focused', i === active));
+    return;
+  }
+  const items = navItems(navZone);
+  if (!items.length) { navZone = 'carousel'; navIdx = 0; navSync(); return; }
+  navIdx = Math.max(0, Math.min(items.length - 1, navIdx));
+  navClearFocus();
+  tileEls.forEach(el => el.classList.remove('focused'));
+  const el = items[navIdx];
+  el.classList.add('pad-focus');
+  if (navZone === 'explore' || navZone === 'library') {
+    try { el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch { /* older engines */ }
+  }
+}
+
+function setNavZone(zone, idx = 0) {
+  navZone = zone;
+  navIdx = idx;
+  navSync();
+}
+
+function resetNavToCarousel() {
+  if (navZone === 'carousel') return;
+  navZone = 'carousel';
+  navIdx = 0;
+  navSync();
+}
+
+/* Up from the carousel lands on the active Games / Media tab */
+function topStartIndex() {
+  const items = navItems('top');
+  const on = items.findIndex(el => el.classList.contains('tb-tab') && el.classList.contains('active'));
+  return on >= 0 ? on : 0;
+}
+
+function libraryCols() {
+  const grid = $('#lib-grid');
+  const tracks = getComputedStyle(grid).gridTemplateColumns;
+  const n = tracks && tracks !== 'none' ? tracks.split(' ').filter(Boolean).length : 4;
+  return Math.max(1, n);
+}
+
+function navMove(dir) {
+  if (bootPhase !== 'ready' || introRunning) return;
+  if (navZone === 'carousel') {
+    if (dir === 'left') { stepTile(-1); return; }
+    if (dir === 'right') { stepTile(1); return; }
+    if (dir === 'up') { setNavZone('top', topStartIndex()); return; }
+    const t = tiles[active];
+    if (!t) return;
+    if (t.type === 'explore') {
+      if (navItems('explore').length) setNavZone('explore', 0);
+    } else if (t.type === 'library') {
+      if (navItems('library').length) setNavZone('library', 0);
+    } else {
+      const items = navItems('actions');
+      if (items.length) setNavZone('actions', 0);
+      else bumpFocus(tileEls[active], 'down');
+    }
+    return;
+  }
+  const items = navItems(navZone);
+  if (!items.length) { resetNavToCarousel(); return; }
+  const el = items[navIdx];
+
+  if (navZone === 'top') {
+    if (dir === 'down') { setNavZone('carousel'); return; }
+    if (dir === 'left' || dir === 'right') {
+      const next = navIdx + (dir === 'right' ? 1 : -1);
+      if (next < 0 || next >= items.length) bumpFocus(el, dir);
+      else { navIdx = next; navSync(); }
+      return;
+    }
+    bumpFocus(el, dir);
+    return;
+  }
+
+  if (navZone === 'actions') {
+    if (dir === 'up') { setNavZone('carousel'); return; }
+    if (dir === 'left' || dir === 'right') {
+      const next = navIdx + (dir === 'right' ? 1 : -1);
+      if (next < 0 || next >= items.length) bumpFocus(el, dir);
+      else { navIdx = next; navSync(); }
+      return;
+    }
+    bumpFocus(el, dir);
+    return;
+  }
+
+  if (navZone === 'explore') {
+    if (dir === 'up') { setNavZone('carousel'); return; }
+    if (dir === 'left' || dir === 'right') {
+      const next = navIdx + (dir === 'right' ? 1 : -1);
+      if (next < 0 || next >= items.length) bumpFocus(el, dir);
+      else { navIdx = next; navSync(); }
+      return;
+    }
+    bumpFocus(el, dir);
+    return;
+  }
+
+  if (navZone === 'library') {
+    const cols = libraryCols();
+    if (dir === 'up') {
+      if (navIdx < cols) { setNavZone('carousel'); return; }
+      navIdx = Math.max(0, navIdx - cols);
+      navSync();
+      return;
+    }
+    if (dir === 'down') {
+      const next = navIdx + cols;
+      if (next >= items.length) bumpFocus(el, 'down');
+      else { navIdx = next; navSync(); }
+      return;
+    }
+    const next = navIdx + (dir === 'right' ? 1 : -1);
+    if (next < 0 || next >= items.length) bumpFocus(el, dir);
+    else { navIdx = next; navSync(); }
+  }
+}
+
+function navConfirm() {
+  if (bootPhase !== 'ready' || introRunning) return;
+  if (navZone === 'carousel') { activateTile(tiles[active]); return; }
+  const items = navItems(navZone);
+  const el = items[navIdx];
+  if (!el) { resetNavToCarousel(); return; }
+  if (navZone === 'top') {
+    if (el.classList.contains('tb-tab')) {
+      /* Choosing a tab hands the focus back to its carousel */
+      if (!el.classList.contains('active')) el.click();
+      setNavZone('carousel');
+    } else {
+      el.click();
+    }
+    return;
+  }
+  if (navZone === 'actions') {
+    const simple = el === simpleBtnEl;
+    el.click();
+    if (simple) resetNavToCarousel();
+    return;
+  }
+  if (navZone === 'library') {
+    resetNavToCarousel();
+    el.click();
+    return;
+  }
+  el.click(); // Explore dashboard card
+}
+
+function navBack() {
+  if (bootPhase !== 'ready' || introRunning) return;
+  if (navZone !== 'carousel') { setNavZone('carousel'); return; }
+  if (active !== 0) focusTile(0);
+  else bumpFocus(tileEls[active], 'left');
+}
+
+function navOptions() {
+  if (bootPhase !== 'ready' || introRunning) return;
+  const t = tiles[active];
+  if (navZone === 'carousel' && t && t.type === 'game') showToast('Options — Change Artwork · Find on Steam · Remove');
+  else if (navZone === 'actions' && curMode && curMode.type === 'game') {
+    const b = $('#opt-btn');
+    if (b) b.click();
+  }
+}
+
+/* ================= Gamepad (manette) ================= */
+/*
+ * Standard Gamepad mapping, aligned on the original launcher's input.js:
+ *   0 ✕/A confirm · 1 ○/B back · 4 L1 / 5 R1 switch Games ↔ Media · 9 Options
+ *   12–15 D-pad · left stick X/Y · 16 PS/guide (Continue on Welcome, Home later)
+ * Directions repeat after 360 ms (115/85/62 ms).
+ * Welcome: left/right picks an item, ✕/A chooses, PS signs in the main
+ * profile, Options opens the profile options, ○/B returns to that profile.
+ * Home: left/right walks the focused zone; Up from the carousel moves to the
+ * top bar (tabs, Search, Settings, platforms, Profile), Down to the hub
+ * buttons (Play / Options, Open Library), the Explore cards or the library
+ * grid. ✕/A selects, ○/B steps back toward the carousel, PS returns to
+ * Explore, Options opens the game's options, L1/R1 switch tabs. During a
+ * launch, any face/back/guide button closes the overlay. Any button skips the
+ * home build-in. The same actions serve the keyboard, including the keys
+ * Steam Input emits while Steam holds the DualSense (see KEY_ACTIONS).
+ *
+ * Browsers expose a DualSense only after a button has been pressed while the
+ * page is focused (and preview panes / Steam Input can hide it from the
+ * Gamepad API), so we poll from the first frame, add a 50 ms timer as a
+ * fallback, and show an on-screen status pill explaining what to do.
+ */
+const PAD_BUTTONS = {
+  0: 'confirm', 1: 'back', 2: 'square', 3: 'triangle', 4: 'l1', 5: 'r1',
+  8: 'select', 9: 'options', 12: 'up', 13: 'down', 14: 'left', 15: 'right',
+  16: 'guide', 17: 'select'
+};
+const PAD_FIRST_DELAY = 360;
+const PAD_DIRS = ['up', 'down', 'left', 'right'];
+const padPrev = new Map();      // pad index → actions held on the previous tick
+const padHintEl = $('#pad-hint');
+const padHintTitle = $('#pad-hint-title');
+const padHintSub = $('#pad-hint-sub');
+let padHeldDir = null;          // direction currently auto-repeating
+let padNextRepeat = 0;
+let padRepeatCount = 0;
+let padNative = null;           // label of the native Gamepad API pad currently seen
+let padKeyMode = false;         // keys / Steam Input driving the page, no native pad
+let padHintSig = '';
+let padHintTimer = 0;
+
+function padAction(action) {
+  if (bootPhase === 'welcome') {
+    if (action === 'left') wsMove(-1);
+    else if (action === 'right') wsMove(1);
+    else if (action === 'confirm') wsChoose();
+    /* The PS button always signs in the main profile, wherever the focus is */
+    else if (action === 'guide') { wsOnPower = false; wsSel = 1; wsRender(); wsChoose(1); }
+    else if (action === 'back') {
+      if (wsOnPower || wsSel !== 1) { wsOnPower = false; wsSel = 1; wsRender(); }
+    }
+    else if (action === 'options') {
+      if (welcomeEl.classList.contains('ready') && !wsLeaving && !wsOnPower && wsSel === 1) showToast('Options — Change Profile Picture · Delete User');
+    }
+    return;
+  }
+  if (bootPhase === 'home') { finishHomeIntro(); return; }
+  if (bootPhase !== 'ready') return;
+  if (launchEl.classList.contains('show')) {
+    if (action === 'confirm' || action === 'back' || action === 'options' || action === 'l1' || action === 'r1' || action === 'guide') closeLaunch();
+    return;
+  }
+  if (action === 'left' || action === 'right' || action === 'up' || action === 'down') { navMove(action); return; }
+  if (action === 'confirm') { navConfirm(); return; }
+  if (action === 'back') { navBack(); return; }
+  if (action === 'guide') { resetNavToCarousel(); if (active !== 0) focusTile(0); return; }
+  if (action === 'options') { navOptions(); return; }
+  if (action === 'l1') { if (tab !== 'games') setTab('games'); return; }
+  if (action === 'r1') { if (tab !== 'media') setTab('media'); }
+}
+
+/* Semantic actions currently held on a pad (buttons, D-pad, left stick) */
+function padState(pad) {
+  const pressed = new Set();
+  const btns = pad.buttons || [];
+  for (let i = 0; i < btns.length; i++) {
+    const a = PAD_BUTTONS[i];
+    if (!a) continue;
+    const b = btns[i];
+    const on = typeof b === 'number' ? b > 0.6 : !!(b && (b.pressed || (typeof b.value === 'number' && b.value > 0.6)));
+    if (on) pressed.add(a);
+  }
+  const axes = pad.axes || [];
+  const ax = +axes[0] || 0, ay = +axes[1] || 0;
+  // Stick (X for left/right, Y for up/down); the D-pad wins when both are used
+  // in opposite directions, and the stronger axis decides on a diagonal push.
+  if (Math.abs(ax) > 0.55 && Math.abs(ax) >= Math.abs(ay)) {
+    const dir = ax < 0 ? 'left' : 'right';
+    const opp = dir === 'left' ? 'right' : 'left';
+    if (!pressed.has(dir) && !pressed.has(opp)) pressed.add(dir);
+  } else if (Math.abs(ay) > 0.55 && Math.abs(ay) > Math.abs(ax)) {
+    const dir = ay < 0 ? 'up' : 'down';
+    const opp = dir === 'up' ? 'down' : 'up';
+    if (!pressed.has(dir) && !pressed.has(opp)) pressed.add(dir);
+  }
+  return pressed;
+}
+
+function padLabel(pad) {
+  const id = String((pad && pad.id) || '');
+  if (/dualsense|054c|wireless controller|ps5/i.test(id)) return 'DualSense controller';
+  if (/xbox|xinput|045e/i.test(id)) return 'Xbox controller';
+  if (/switch|pro controller|057e/i.test(id)) return 'Switch Pro controller';
+  return 'Controller';
+}
+
+/* Mirrors the controller state on the Explore dashboard's controller card */
+function reflectPadCard(label) {
+  const card = document.querySelector('.ex-pad');
+  const nameEl = document.querySelector('.ex-pad-name');
+  const dimEl = document.querySelector('.ex-pad .ex-dim');
+  if (!card || !nameEl || !dimEl) return;
+  card.classList.toggle('connected', !!label);
+  if (label) {
+    nameEl.textContent = label;
+    dimEl.textContent = 'Connected — ready to play';
+    card.dataset.toast = label + ' connected';
+  } else {
+    nameEl.textContent = 'No Controller';
+    dimEl.textContent = 'Connect a controller to play';
+    card.dataset.toast = 'No controller connected';
+  }
+}
+
+/* On-screen status pill: waiting instructions when no pad is seen, a short
+   confirmation with the controls once one is connected, and a keyboard /
+   Steam Input reminder when keys drive the page instead of a native pad. */
+function padHint(label) {
+  if (label) {
+    padNative = label;
+    padKeyMode = false;
+    const sig = 'on|' + label;
+    if (sig === padHintSig) return;
+    padHintSig = sig;
+    clearTimeout(padHintTimer);
+    padHintEl.dataset.kind = 'on';
+    padHintTitle.textContent = label + ' connected';
+    padHintSub.textContent = 'D-pad / left stick navigate · ✕ Select · ○ Back · L1/R1 Tabs';
+    reflectPadCard(label);
+    padHintEl.classList.add('show');
+    padHintTimer = setTimeout(() => padHintEl.classList.remove('show'), 8000);
+    return;
+  }
+  padNative = null;
+  const kind = padKeyMode ? 'keys' : 'off';
+  if (padHintSig === kind) return;
+  padHintSig = kind;
+  clearTimeout(padHintTimer);
+  reflectPadCard(null);
+  padHintEl.dataset.kind = kind;
+  if (padKeyMode) {
+    padHintTitle.textContent = 'Keyboard / Steam Input mode';
+    padHintSub.textContent = 'Arrows / stick move · Enter (✕) select · Space (○) or Esc back · PgUp/PgDn (□/△) tabs · Tab options. For native DualSense control, quit Steam or disable Steam Input for PS controllers.';
+    padHintEl.classList.add('show');
+    return;
+  }
+  const preview = location.protocol === 'oc-preview:' || window.self !== window.top;
+  const hasApi = typeof navigator.getGamepads === 'function';
+  if (!hasApi) {
+    padHintTitle.textContent = 'Controller not supported here';
+    padHintSub.textContent = 'Open this file in Brave, Chrome or Edge to play with a controller.';
+  } else if (preview) {
+    padHintTitle.textContent = 'Controller not detected in this preview';
+    padHintSub.textContent = 'Press ✕ on your DualSense. If nothing happens, open the file in Brave, Chrome or Edge: the preview pane can block controllers.';
+  } else {
+    padHintTitle.textContent = 'Controller not detected yet';
+    padHintSub.textContent = 'Click this page, then press ✕, PS or move a stick on your DualSense. Still nothing? Quit Steam or any controller remapper, then refresh.';
+  }
+  padHintEl.classList.add('show');
+}
+
+/* One poll of every connected pad: edge-triggered actions + held-direction repeat. */
+function gamepadTick(now) {
+  let pads = [];
+  try { pads = navigator.getGamepads ? navigator.getGamepads() : []; } catch { pads = []; }
+  const seen = new Set();
+  const held = new Set();
+  let firstPad = null;
+  for (const pad of pads) {
+    if (!pad || pad.connected === false) continue;
+    if (!firstPad) firstPad = pad;
+    const key = pad.index != null ? pad.index : 0;
+    seen.add(key);
+    const cur = padState(pad);
+    const prev = padPrev.get(key) || new Set();
+    for (const a of cur) {
+      if (prev.has(a)) continue;
+      if (PAD_DIRS.includes(a)) {
+        padHeldDir = a;
+        padNextRepeat = now + PAD_FIRST_DELAY;
+        padRepeatCount = 0;
+      }
+      padAction(a);
+    }
+    padPrev.set(key, cur);
+    cur.forEach(a => held.add(a));
+  }
+  for (const key of [...padPrev.keys()]) if (!seen.has(key)) padPrev.delete(key);
+
+  // Auto-repeat only while the direction that started the hold is still down.
+  if (padHeldDir && !held.has(padHeldDir)) {
+    padHeldDir = PAD_DIRS.find(d => held.has(d)) || null;
+    if (padHeldDir) { padNextRepeat = now + PAD_FIRST_DELAY; padRepeatCount = 0; }
+  }
+  if (padHeldDir && now >= padNextRepeat) {
+    padRepeatCount++;
+    padNextRepeat = now + (padRepeatCount > 6 ? 62 : padRepeatCount > 2 ? 85 : 115);
+    padAction(padHeldDir);
+  }
+  padHint(firstPad ? padLabel(firstPad) : null);
+}
+
+function gamepadFrame(now) {
+  gamepadTick(now);
+  requestAnimationFrame(gamepadFrame);
+}
+
+window.addEventListener('gamepadconnected', (e) => {
+  if (e.gamepad) padPrev.delete(e.gamepad.index);
+  padHint(e.gamepad ? padLabel(e.gamepad) : 'Controller');
+  showToast(padLabel(e.gamepad) + ' connected');
+});
+window.addEventListener('gamepaddisconnected', (e) => {
+  if (e.gamepad) padPrev.delete(e.gamepad.index);
+  padHeldDir = null;
+  padHint(null);
+  showToast('Controller disconnected');
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { padPrev.clear(); padHeldDir = null; }
+  else gamepadTick(performance.now());
+});
+
+/* ================= Init ================= */
+buildLibrary();
+buildCarousel(TILES_GAMES);
+active = 0;
+layout();
+updateUI();
+tickClock();
+setInterval(tickClock, 1000);
+startBoot();
+requestAnimationFrame(gamepadFrame);
+/* Timer fallback: keeps pad detection alive even if animation frames stall */
+setInterval(() => { if (!document.hidden) gamepadTick(performance.now()); }, 50);
+/* Warm every game's key art in the background so swapping tiles is instant */
+setTimeout(() => { GAMES.forEach(g => { const im = new Image(); im.crossOrigin = 'anonymous'; im.src = g.hero; }); }, 1600);
+</script>
+</body>
+</html>

@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Conditions d'utilisation - PS5 Game Launcher by KROSOVO">
+<meta property="og:title" content="Conditions d'utilisation - PS5 Game Launcher by KROSOVO">
+<title>Conditions d'utilisation - PS5 Game Launcher by KROSOVO</title>
+<link rel="icon" type="image/png" href="app/icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#04060f;--panel:#0c1226;--panel2:#111a36;--line:rgba(150,175,255,.15);
+  --text:#f1f5ff;--muted:#90a1c6;--blue:#2f8bff;--cyan:#4fe3ff;--violet:#8f6bff;--ok:#3ddc97;
+  --font:"Outfit","Segoe UI",Arial,sans-serif;
+  --disp:"Unbounded","Outfit","Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font)}
+body{background-image:radial-gradient(ellipse 60% 42% at 14% -8%,rgba(47,139,255,.26),transparent 66%),radial-gradient(ellipse 48% 40% at 88% 2%,rgba(143,107,255,.22),transparent 68%),linear-gradient(180deg,#070c1e 0%,#04060f 58%,#03050c 100%);min-height:100vh}
+a{color:var(--cyan);text-decoration:none}
+::selection{background:var(--blue);color:#fff}
+.wrap{max-width:880px;margin:0 auto;padding:0 22px}
+nav{position:sticky;top:0;z-index:50;background:rgba(4,6,16,.78);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+nav .in{display:flex;align-items:center;gap:14px;padding:12px 22px;max-width:1100px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--disp);font-weight:700;font-size:13px;letter-spacing:1.2px;color:var(--text)}
+.logo .mark{width:30px;height:30px;border-radius:10px;background:linear-gradient(150deg,#4fe3ff,#2f8bff 45%,#8f6bff);display:grid;place-items:center;flex:0 0 auto;box-shadow:0 6px 16px -8px rgba(47,139,255,.95)}
+.logo .mark svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.logo small{font-family:var(--font);font-weight:500;font-size:10.5px;letter-spacing:1.6px;color:var(--muted);text-transform:uppercase}
+.back{margin-left:auto;font-size:13.5px;font-weight:500;color:var(--muted);padding:7px 12px;border-radius:9px;border:1px solid transparent}
+.back:hover{color:var(--text);border-color:var(--line);background:rgba(150,175,255,.06)}
+.lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:rgba(12,18,38,.7)}
+.lang button{background:none;border:0;color:var(--muted);font:600 12px var(--font);padding:6px 11px;cursor:pointer}
+.lang button.on{background:linear-gradient(150deg,#4fe3ff,#2f8bff);color:#04101f}
+main{padding:56px 0 70px}
+.hero{text-align:center;margin-bottom:14px}
+.badge{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(150,175,255,.2);background:rgba(12,18,38,.78);border-radius:999px;padding:7px 15px;font-size:11.5px;color:#c4d2f2;letter-spacing:1.8px;font-weight:600}
+h1{font-family:var(--disp);font-weight:700;font-size:clamp(26px,4.6vw,40px);letter-spacing:-.3px;margin:18px 0 10px;line-height:1.15;
+  background:linear-gradient(180deg,#fff,#b9c9f2);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.maj{color:var(--muted);font-size:13px;text-align:center}
+.intro{color:#a3b2d6;font-size:15px;line-height:1.75;text-align:center;max-width:620px;margin:14px auto 38px;font-weight:300}
+.sec{background:linear-gradient(165deg,rgba(18,27,58,.7),rgba(8,12,28,.78));border:1px solid var(--line);border-radius:20px;padding:24px 26px;margin-bottom:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.sec h2{display:flex;align-items:center;gap:13px;font-size:17px;margin:0 0 10px;font-weight:600;color:var(--text)}
+.sec h2 .n{flex:0 0 auto;width:30px;height:30px;border-radius:10px;background:linear-gradient(150deg,rgba(79,227,255,.2),rgba(143,107,255,.22));border:1px solid rgba(150,175,255,.24);color:var(--cyan);font:700 12px var(--disp);display:flex;align-items:center;justify-content:center}
+.sec p{margin:0;color:#a9b8da;font-size:14.5px;line-height:1.78;font-weight:300}
+.sec p+p{margin-top:10px}
+.sec b{color:var(--text);font-weight:600}
+.sec ul{margin:8px 0 0;padding:0;list-style:none}
+.sec li{position:relative;padding:7px 0 7px 20px;color:#a9b8da;font-size:14.5px;line-height:1.7;font-weight:300}
+.sec li::before{content:"";position:absolute;left:2px;top:15px;width:6px;height:6px;border-radius:2px;background:linear-gradient(140deg,var(--cyan),var(--violet));transform:rotate(45deg)}
+.sec.warn{border-color:rgba(255,150,90,.3);background:linear-gradient(165deg,rgba(60,32,20,.4),rgba(12,14,30,.8))}
+.sec.warn h2 .n{color:#ffb37a;border-color:rgba(255,180,120,.35);background:rgba(255,160,90,.12)}
+footer{border-top:1px solid rgba(150,175,255,.1);padding:26px 0 40px;color:var(--muted);font-size:12.5px;text-align:center}
+footer a{color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+footer a:hover{color:var(--text)}
+@media(max-width:560px){.sec{padding:20px 18px}.logo small{display:none}main{padding:38px 0 56px}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="in">
+    <a class="logo" href="index.html"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.6 3.6 11 9.2H4.2L7.6 3.6Z"/><circle cx="17.2" cy="6.5" r="3.1"/><path d="M4.4 14.8l5.4 5.4M9.8 14.8l-5.4 5.4"/><rect x="14.2" y="14.8" width="5.6" height="5.6" rx="1"/></svg></span>PS5 LAUNCHER <small>by KROSOVO</small></a>
+    <a class="back" href="index.html" data-fr="← Retour" data-en="← Back">← Retour</a>
+    <div class="lang">
+      <button id="langFr" class="on" onclick="setLang('fr')">FR</button>
+      <button id="langEn" onclick="setLang('en')">EN</button>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <div class="wrap">
+    <div class="hero">
+      <span class="badge">⚖️ PS5 GAME LAUNCHER</span>
+      <h1 data-fr="Conditions d'utilisation" data-en="Terms of Use">Conditions d'utilisation</h1>
+      <p class="maj" data-fr="Dernière mise à jour : 19 décembre 2026" data-en="Last updated: December 19, 2026">Dernière mise à jour : 19 décembre 2026</p>
+    </div>
+
+    <p class="intro" data-fr="En ouvrant, en téléchargeant ou en utilisant PS5 Game Launcher (la réplique HTML et le thème Steam Big Picture), vous acceptez les conditions suivantes." data-en="By opening, downloading or using PS5 Game Launcher (the HTML replica and the Steam Big Picture theme), you accept the following terms.">En ouvrant, en téléchargeant ou en utilisant PS5 Game Launcher (la réplique HTML et le thème Steam Big Picture), vous acceptez les conditions suivantes.</p>
+
+    <div class="sec">
+      <h2><span class="n">1</span><span data-fr="Objet" data-en="Scope">Objet</span></h2>
+      <p data-fr="PS5 Game Launcher est un projet <b>open-source, amateur et non officiel</b> : une réplique d'interface inspirée de l'accueil de la PS5 et un thème pour Steam Big Picture. Il n'est ni affilié à, ni approuvé par Sony Interactive Entertainment, Valve, Rockstar Games ou leurs filiales. « PS5 », « DualSense », « Steam » et les autres marques citées appartiennent à leurs propriétaires respectifs."
+         data-en="PS5 Game Launcher is an <b>open-source, hobby and unofficial</b> project: a UI replica inspired by the PS5 home screen and a theme for Steam Big Picture. It is neither affiliated with nor endorsed by Sony Interactive Entertainment, Valve, Rockstar Games or their subsidiaries. “PS5”, “DualSense”, “Steam” and the other trademarks mentioned belong to their respective owners.">PS5 Game Launcher est un projet <b>open-source, amateur et non officiel</b> : une réplique d'interface inspirée de l'accueil de la PS5 et un thème pour Steam Big Picture. Il n'est ni affilié à, ni approuvé par Sony Interactive Entertainment, Valve, Rockstar Games ou leurs filiales. « PS5 », « DualSense », « Steam » et les autres marques citées appartiennent à leurs propriétaires respectifs.</p>
+    </div>
+
+    <div class="sec">
+      <h2><span class="n">2</span><span data-fr="Utilisation à vos risques et périls" data-en="Use at your own risk">Utilisation à vos risques et périls</span></h2>
+      <p data-fr="PS5 Game Launcher est fourni <b>« en l'état »</b>, sans aucune garantie. L'auteur ne peut être tenu responsable d'aucun dommage matériel, logiciel, perte de données ou préjudice résultant de son utilisation, y compris dans le cadre du thème Steam."
+         data-en="PS5 Game Launcher is provided <b>“as is”</b>, with no warranty of any kind. The author cannot be held liable for any hardware or software damage, data loss or harm resulting from its use, including with the Steam theme.">PS5 Game Launcher est fourni <b>« en l'état »</b>, sans aucune garantie. L'auteur ne peut être tenu responsable d'aucun dommage matériel, logiciel, perte de données ou préjudice résultant de son utilisation, y compris dans le cadre du thème Steam.</p>
+    </div>
+
+    <div class="sec">
+      <h2><span class="n">3</span><span data-fr="Contenus, jaquettes et marques" data-en="Content, artwork and trademarks">Contenus, jaquettes et marques</span></h2>
+      <p data-fr="Les jaquettes, illustrations, logos et descriptions des jeux proviennent de services tiers publics et restent la propriété de leurs éditeurs et ayants droit. Le projet ne distribue <b>aucun fichier de jeu, aucun code de jeu et aucune ressource propriétaire</b> : il ne fait qu'afficher des visuels publics dans une interface de démonstration."
+         data-en="Game covers, key art, logos and descriptions come from public third-party services and remain the property of their publishers and rights holders. The project distributes <b>no game files, no game code and no proprietary assets</b>: it only displays public artwork inside a demo interface.">Les jaquettes, illustrations, logos et descriptions des jeux proviennent de services tiers publics et restent la propriété de leurs éditeurs et ayants droit. Le projet ne distribue <b>aucun fichier de jeu, aucun code de jeu et aucune ressource propriétaire</b> : il ne fait qu'afficher des visuels publics dans une interface de démonstration.</p>
+      <p data-fr="Si vous êtes titulaire de droits sur un contenu affiché et souhaitez son retrait, contactez l'auteur sur Discord : le visuel sera retiré ou remplacé."
+         data-en="If you own the rights to any displayed content and want it removed, contact the author on Discord: the artwork will be removed or replaced.">Si vous êtes titulaire de droits sur un contenu affiché et souhaitez son retrait, contactez l'auteur sur Discord : le visuel sera retiré ou remplacé.</p>
+    </div>
+
+    <div class="sec">
+      <h2><span class="n">4</span><span data-fr="Jeux et lancement" data-en="Games and launching">Jeux et lancement</span></h2>
+      <ul>
+        <li data-fr="La <b>réplique HTML</b> est une démonstration : le bouton Play affiche un overlay de lancement animé et ne démarre aucun vrai jeu." data-en="The <b>HTML replica</b> is a demo: the Play button shows an animated launch overlay and does not start any real game.">La <b>réplique HTML</b> est une démonstration : le bouton Play affiche un overlay de lancement animé et ne démarre aucun vrai jeu.</li>
+        <li data-fr="Le <b>thème Steam</b> relaie uniquement les lancements de Steam : jeux de votre bibliothèque et raccourcis non Steam que vous avez configurés (par exemple GTA VI via le raccourci « VODKA (quick play) »)." data-en="The <b>Steam theme</b> only relays Steam launches: games in your library and non-Steam shortcuts you have configured (for example GTA VI through the “VODKA (quick play)” shortcut).">Le <b>thème Steam</b> relaie uniquement les lancements de Steam : jeux de votre bibliothèque et raccourcis non Steam que vous avez configurés (par exemple GTA VI via le raccourci « VODKA (quick play) »).</li>
+        <li data-fr="<b>Vous restez responsable</b> des jeux, émulateurs, lanceurs et logiciels que vous installez et lancez, ainsi que du respect de leurs licences respectives." data-en="<b>You remain responsible</b> for the games, emulators, launchers and software you install and run, and for complying with their respective licences."><b>Vous restez responsable</b> des jeux, émulateurs, lanceurs et logiciels que vous installez et lancez, ainsi que du respect de leurs licences respectives.</li>
+      </ul>
+    </div>
+
+    <div class="sec warn">
+      <h2><span class="n">5</span><span data-fr="Thème Steam Big Picture" data-en="Steam Big Picture theme">Thème Steam Big Picture</span></h2>
+      <ul>
+        <li data-fr="Le thème est injecté à la volée dans la page CEF de Big Picture via le port de débogage local de Steam (<b>-cef-enable-debugging</b>, 127.0.0.1:8080). Il ne modifie <b>aucun fichier d'installation</b> de Steam." data-en="The theme is injected on the fly into Big Picture's CEF page through Steam's local debugging port (<b>-cef-enable-debugging</b>, 127.0.0.1:8080). It modifies <b>no Steam installation file</b>.">Le thème est injecté à la volée dans la page CEF de Big Picture via le port de débogage local de Steam (<b>-cef-enable-debugging</b>, 127.0.0.1:8080). Il ne modifie <b>aucun fichier d'installation</b> de Steam.</li>
+        <li data-fr="Le raccourci non Steam GTA VI est enregistré dans les <b>données utilisateur</b> de Steam (shortcuts.vdf et dossier grid). Vous pouvez le supprimer à tout moment depuis Steam." data-en="The GTA VI non-Steam shortcut is stored in Steam's <b>user data</b> (shortcuts.vdf and the grid folder). You can remove it at any time from Steam.">Le raccourci non Steam GTA VI est enregistré dans les <b>données utilisateur</b> de Steam (shortcuts.vdf et dossier grid). Vous pouvez le supprimer à tout moment depuis Steam.</li>
+        <li data-fr="Le port de débogage ne doit <b>jamais être exposé sur Internet</b> ni laissé ouvert sans nécessité : quittez Steam ou relancez-le sans l'option pour le refermer." data-en="The debugging port must <b>never be exposed to the Internet</b> or left open unnecessarily: quit Steam or restart it without the flag to close it.">Le port de débogage ne doit <b>jamais être exposé sur Internet</b> ni laissé ouvert sans nécessité : quittez Steam ou relancez-le sans l'option pour le refermer.</li>
+        <li data-fr="Le thème dépend de l'interface interne de Steam et peut cesser de fonctionner après une mise à jour de Steam." data-en="The theme relies on Steam's internal UI and may stop working after a Steam update.">Le thème dépend de l'interface interne de Steam et peut cesser de fonctionner après une mise à jour de Steam.</li>
+      </ul>
+    </div>
+
+    <div class="sec">
+      <h2><span class="n">6</span><span data-fr="Données et services tiers" data-en="Data and third-party services">Données et services tiers</span></h2>
+      <p data-fr="Vos préférences (langue de la page de présentation) restent localement dans votre navigateur (localStorage). Aucun tracker, aucune analytique, aucune donnée personnelle n'est collectée par le projet."
+         data-en="Your preferences (presentation page language) stay locally in your browser (localStorage). No trackers, no analytics and no personal data are collected by the project.">Vos préférences (langue de la page de présentation) restent localement dans votre navigateur (localStorage). Aucun tracker, aucune analytique, aucune donnée personnelle n'est collectée par le projet.</p>
+      <p data-fr="Les visuels des jeux sont chargés depuis un service tiers (psclaud.com) et les polices de la page de présentation depuis Google Fonts, sans garantie de disponibilité. Une connexion Internet est nécessaire pour afficher les jaquettes."
+         data-en="Game artwork is loaded from a third-party service (psclaud.com) and the presentation page fonts from Google Fonts, with no availability guarantee. An Internet connection is required to display the covers.">Les visuels des jeux sont chargés depuis un service tiers (psclaud.com) et les polices de la page de présentation depuis Google Fonts, sans garantie de disponibilité. Une connexion Internet est nécessaire pour afficher les jaquettes.</p>
+    </div>
+
+    <div class="sec">
+      <h2><span class="n">7</span><span data-fr="Aucune garantie" data-en="No warranty">Aucune garantie</span></h2>
+      <p data-fr="PS5 Game Launcher est distribué dans l'espoir qu'il sera utile, <b>sans garantie d'aucune sorte</b>, expresse ou implicite, y compris sans garantie de qualité marchande ou d'adéquation à un usage particulier."
+         data-en="PS5 Game Launcher is distributed in the hope that it will be useful, <b>without any warranty</b> of any kind, express or implied, including without warranty of merchantability or fitness for a particular purpose.">PS5 Game Launcher est distribué dans l'espoir qu'il sera utile, <b>sans garantie d'aucune sorte</b>, expresse ou implicite, y compris sans garantie de qualité marchande ou d'adéquation à un usage particulier.</p>
+    </div>
+
+    <div class="sec">
+      <h2><span class="n">8</span><span data-fr="Évolution des conditions" data-en="Changes to the terms">Évolution des conditions</span></h2>
+      <p data-fr="Ces conditions peuvent évoluer avec les versions. La version en vigueur est celle publiée dans ce dépôt à la date d'utilisation. Le code source est publié sous licence MIT."
+         data-en="These terms may change with new versions. The version in force is the one published in this repository on the date of use. The source code is released under the MIT licence.">Ces conditions peuvent évoluer avec les versions. La version en vigueur est celle publiée dans ce dépôt à la date d'utilisation. Le code source est publié sous licence MIT.</p>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span data-fr="PS5 Game Launcher — projet personnel de KROSOVO, non affilié à Sony Interactive Entertainment." data-en="PS5 Game Launcher — a personal project by KROSOVO, not affiliated with Sony Interactive Entertainment.">PS5 Game Launcher — projet personnel de KROSOVO, non affilié à Sony Interactive Entertainment.</span>
+    · <a href="index.html" data-fr="Accueil" data-en="Home">Accueil</a> · <a href="https://github.com/KROSOVO/ps5-game-launcher">GitHub</a>
+  </div>
+</footer>
+
+<script>
+let lang="fr";
+try{lang=localStorage.getItem("ps5Lang")||"fr"}catch(e){}
+const $=s=>document.querySelector(s);
+function setLang(l){
+  lang=l;try{localStorage.setItem("ps5Lang",l)}catch(e){}
+  document.documentElement.lang=l;
+  document.querySelectorAll("[data-fr]").forEach(el=>{el.innerHTML=el.dataset[l]});
+  $("#langFr").classList.toggle("on",l==="fr");$("#langEn").classList.toggle("on",l==="en");
+}
+setLang(lang);
+</script>
+</body>
+</html>

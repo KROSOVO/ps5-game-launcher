@@ -1,0 +1,16 @@
+# Système
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Éditeurs / outils
+.vscode/
+.idea/
+*.log
+node_modules/
+
+# Fichiers temporaires de développement
+/tmp/
+/captures-temp/
+*.tmp
+*.bak

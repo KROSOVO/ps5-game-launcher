@@ -1,0 +1,17 @@
+{
+  "name": "PS5 Game Launcher by KROSOVO",
+  "short_name": "PS5 Launcher",
+  "description": "La réplique jouable de l'accueil PS5 dans une seule page HTML : 22 jeux, manette DualSense, clavier et Steam Input.",
+  "lang": "fr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#05070f",
+  "theme_color": "#05070f",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
